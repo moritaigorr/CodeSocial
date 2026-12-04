@@ -75,7 +75,7 @@ const lessons = [
   },
 ]
 
-type Screen = 'home' | 'lesson'
+type Screen = 'home' | 'learn' | 'lesson'
 
 function readProgress() {
   try {
@@ -91,7 +91,7 @@ function readProgress() {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('home')
+  const [screen, setScreen] = useState<Screen>(() => window.location.pathname === '/aprender' ? 'learn' : window.location.pathname === '/aula' ? 'lesson' : 'home')
   const [completedLessons, setCompletedLessons] = useState<number[]>(readProgress)
   const [activeLesson, setActiveLesson] = useState(0)
   const [answer, setAnswer] = useState<number | null>(null)
@@ -141,9 +141,8 @@ export default function App() {
           <span className="brand-mark">&lt;/&gt;</span><span>CodeSocial</span>
         </a>
         <nav aria-label="Navegação principal">
-          <a href="#trilha" onClick={() => setScreen('home')}>Aprender</a>
-          <a href="#sobre">Sobre</a>
-          <a className="nav-cta" href="#trilha" onClick={() => setScreen('home')}>Começar <span aria-hidden="true">↗</span></a>
+          <a href="/aprender" onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', '/aprender'); setScreen('learn') }}>Aprender</a>
+          <a className="nav-cta" href="/aprender" onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', '/aprender'); setScreen('learn') }}>Começar <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
 
@@ -151,30 +150,39 @@ export default function App() {
         <main id="inicio">
           <section className="hero page-width">
             <div className="hero-copy">
-              <p className="eyebrow"><span className="eyebrow-line" /> APRENDER DE GRAÇA, NO SEU TEMPO</p>
-              <h1>Seu futuro começa com uma linha de <span>código.</span></h1>
-              <p className="hero-description">Aprenda programação com explicações simples, exemplos do dia a dia e espaço para praticar. No seu ritmo e sem cadastro.</p>
-              <div className="hero-actions">
-                <a className="button button-primary" href="#trilha">Começar a aprender <span aria-hidden="true">→</span></a>
-                <span className="hero-note"><span className="mini-check">✓</span> Você consegue, um passo de cada vez</span>
+              <p className="eyebrow"><span className="eyebrow-line" /> PROGRAMAÇÃO PARA COMEÇAR DO ZERO</p>
+              <h1>Aprender a programar pode ser <span>simples.</span></h1>
+              <div className="topics-marquee" aria-label="O que você vai aprender">
+                <div className="topics-track">
+                  {[0, 1].map((copy) => <div className="topics-group" key={copy} aria-hidden={copy === 1}>
+                    <span>Lógica</span><i/><span>Python</span><i/><span>Variáveis</span><i/><span>Condicionais</span><i/><span>Loops</span><i/><span>Funções</span><i/>
+                  </div>)}
+                </div>
               </div>
-              <div className="hero-meta"><span>DO ZERO AO PRIMEIRO PROGRAMA</span><span className="meta-rule"/><span>APRENDA NO SEU TEMPO</span></div>
+              <p className="hero-description">Aulas curtas, exemplos do dia a dia e atividades para praticar. Aprenda no seu ritmo, sem cadastro.</p>
+              <div className="hero-actions">
+                <a className="button button-primary" href="/aprender" onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', '/aprender'); setScreen('learn') }}>Quero aprender <span aria-hidden="true">→</span></a>
+              </div>
+              <div className="hero-proof"><span>GRÁTIS</span><i/><span>DO ZERO</span><i/><span>NO SEU TEMPO</span></div>
             </div>
-            <div className="code-window" aria-label="Exemplo de código Python">
-              <div className="window-top"><div className="window-tabs"><span className="window-dot"/><span>seu_primeiro_programa.py</span></div><span className="language-tag">PYTHON 3</span></div>
-              <div className="code-content"><div className="code-row"><span className="line-number">1</span><code><span className="code-purple">print</span>(<span className="code-green">"Olá! Que bom ter você aqui."</span>)</code></div></div>
-              <div className="terminal"><div className="terminal-label"><span className="terminal-dot"/> O QUE O COMPUTADOR MOSTRA</div><code>Olá! Que bom ter você aqui.</code></div>
-              <div className="window-caption"><span>Uma instrução de cada vez.</span><span className="caption-arrows">✦</span></div>
+            <div className="hero-mascot-wrap">
+              <div className="mascot-orbit" aria-hidden="true"/>
+              <img className="hero-mascot" src="/mascote-bit.png" alt="Bit, mascote do CodeSocial, segurando um livro de programação"/>
+              <div className="mascot-greeting"><span>Oi, eu sou o Bit!</span><small>Vamos aprender juntos?</small></div>
+              <span className="mascot-spark spark-one" aria-hidden="true">✦</span><span className="mascot-spark spark-two" aria-hidden="true">✦</span>
             </div>
-          </section>
-
+          </section>        </main>
+      ) : screen === 'learn' ? (
+        <main className="learn-page page-width">
+          <button className="back-link" onClick={() => { window.history.pushState({}, '', '/'); setScreen('home') }}>Voltar para o início</button>
+          <div className="learn-heading"><p className="eyebrow"><span className="eyebrow-line"/> APRENDA NO SEU TEMPO</p><h1>Sua trilha de aprendizado</h1><p>Escolha uma aula e avance passo a passo, no seu ritmo.</p></div>
           <section className="path-section page-width" id="trilha">
             <div className="section-heading">
               <div><p className="eyebrow"><span className="eyebrow-line"/> SUA TRILHA DE APRENDIZADO</p><h2>Vamos aprender juntos.</h2></div>
-              <p className="section-aside">Cinco módulos curtos, com exemplos e<br/>atividades para praticar cada ideia.</p>
+              <p className="section-aside">Cinco m�dulos curtos, com exemplos e<br/>atividades para praticar cada ideia.</p>
             </div>
-            {moduleMessage && <div className="module-message" role="status"><span>🎉</span><p><strong>Parabéns! Você concluiu o primeiro módulo.</strong><br/>A próxima trilha está sendo preparada.</p><button onClick={() => setModuleMessage(false)} aria-label="Fechar mensagem">×</button></div>}
-            <div className="path-map" role="list" aria-label="Trilha dos cinco módulos">
+            {moduleMessage && <div className="module-message" role="status"><span>??</span><p><strong>Parab�ns! Voc� concluiu o primeiro m�dulo.</strong><br/>A pr�xima trilha est� sendo preparada.</p><button onClick={() => setModuleMessage(false)} aria-label="Fechar mensagem">�</button></div>}
+            <div className="path-map" role="list" aria-label="Trilha dos cinco m�dulos">
               <svg className="map-route" viewBox="0 0 1000 760" preserveAspectRatio="none" aria-hidden="true">
                 <path className="route-base" d="M500 50 C500 105 700 145 700 200 C700 255 500 295 500 350 C500 405 300 445 300 500 C300 555 500 595 500 650" />
                 <path className="route-progress" d={moduleComplete ? 'M500 50 C500 105 700 145 700 200 C700 255 500 295 500 350' : 'M500 50'} />
@@ -185,26 +193,22 @@ export default function App() {
                 const side = index === 1 ? 'shift-right label-left' : index === 3 ? 'shift-left label-right' : index === 4 ? 'label-left' : 'label-right'
                 return (
                   <div className={`map-stage stage-${index} ${side}`} key={item.title} role="listitem">
-                    <button className={`stage-node ${isAvailable ? 'node-available' : ''} ${isDone ? 'node-complete' : ''}`} onClick={() => isAvailable && openLesson(Math.min(completedLessons.length, lessons.length - 1))} disabled={!isAvailable} aria-label={`${item.title}${isAvailable ? ', começar ou continuar módulo' : ', em breve'}`}>
-                      <span className="node-number">{isDone ? '✓' : item.icon}</span>
-                      {isAvailable && <span className="node-spark" aria-hidden="true">✦</span>}
+                    <button className={`stage-node ${isAvailable ? 'node-available' : ''} ${isDone ? 'node-complete' : ''}`} onClick={() => isAvailable && openLesson(Math.min(completedLessons.length, lessons.length - 1))} disabled={!isAvailable} aria-label={`${item.title}${isAvailable ? ', come�ar ou continuar m�dulo' : ', em breve'}`}>
+                      <span className="node-number">{isDone ? '?' : item.icon}</span>
+                      {isAvailable && <span className="node-spark" aria-hidden="true">?</span>}
                     </button>
                     <div className={`stage-label ${isAvailable ? 'stage-label-current' : ''}`}>
-                      <span className="stage-kicker">MÓDULO {item.icon}</span>
+                      <span className="stage-kicker">M�DULO {item.icon}</span>
                       <strong>{item.title}</strong>
                       <span className="stage-description">{item.description}</span>
-                      <span className="stage-action">{isDone ? 'CONCLUÍDO' : isAvailable ? `${completedLessons.length} DE 4 AULAS · ${item.duration}` : 'EM BREVE'} <span aria-hidden="true">{isAvailable ? '↗' : ''}</span></span>
+                      <span className="stage-action">{isDone ? 'CONCLU�DO' : isAvailable ? `${completedLessons.length} DE 4 AULAS � ${item.duration}` : 'EM BREVE'} <span aria-hidden="true">{isAvailable ? '?' : ''}</span></span>
                     </div>
                   </div>
                 )
               })}
-              <div className="map-finish" aria-hidden="true"><span>+</span><small>MAIS CONTEÚDO A CAMINHO</small></div>
+              <div className="map-finish" aria-hidden="true"><span>+</span><small>MAIS CONTE�DO A CAMINHO</small></div>
             </div>
-            <div className="path-foot"><span>{String(completedLessons.length).padStart(2, '0')} / 20 aulas</span><span className="path-progress"><i style={{ width: `${totalProgress}%` }}/></span><span>{totalProgress}% concluído</span></div>
-          </section>
-
-          <section className="about-strip" id="sobre">
-            <div className="about-inner page-width"><img className="about-mascot" src="/mascote-bit.png" alt="Bit, mascote do CodeSocial"/><p><span>Oi, eu sou o Bit!</span> Vou acompanhar você nessa jornada. Aqui, errar faz parte de aprender.<br/>Vamos praticar juntos?</p><a href="#trilha">Ver a trilha <span aria-hidden="true">→</span></a></div>
+            <div className="path-foot"><span>{String(completedLessons.length).padStart(2, '0')} / 20 aulas</span><span className="path-progress"><i style={{ width: `${totalProgress}%` }}/></span><span>{totalProgress}% conclu�do</span></div>
           </section>
         </main>
       ) : (
