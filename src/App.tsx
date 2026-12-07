@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type CourseId = 'logic' | 'javascript' | 'database' | 'python' | 'ai'
 type Lesson = { title: string; shortTitle: string; intro: string; objective?: string; concept: string; exampleTitle: string; example: string[]; code: string | null; tip: string; question: string; options: string[]; answer: number; hint: string; correct: string; retry: string; sources?: { label: string; href: string }[] }
@@ -287,6 +287,7 @@ function CodePlayground({ initialCode, language }: { initialCode: string; langua
 }
 
 export default function App() {
+  const courseCarouselRef = useRef<HTMLDivElement>(null)
   const [activeCourse, setActiveCourse] = useState<CourseId>(() => getCourseId(window.location.pathname.split('/')[2]))
   const [activeLevel, setActiveLevel] = useState<LevelId>(() => getCourseLevels(getCourseId(window.location.pathname.split('/')[2])).some((level) => level.id === window.location.pathname.split('/')[3]) ? window.location.pathname.split('/')[3] as LevelId : 'beginner')
   const [screen, setScreen] = useState<Screen>(() => window.location.pathname.split('/')[4]?.startsWith('aula-') ? 'lesson' : window.location.pathname.startsWith('/aprender/') && window.location.pathname.split('/')[2] in courses ? 'learn' : window.location.pathname.startsWith('/aprender') ? 'topics' : window.location.pathname === '/aula' ? 'lesson' : 'home')
@@ -314,6 +315,20 @@ export default function App() {
   useEffect(() => {
     if (screen === 'lesson') document.getElementById('lesson-active')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [screen, activeLesson])
+
+  useEffect(() => {
+    if (screen !== 'home') return
+    const carousel = courseCarouselRef.current
+    if (!carousel) return
+    const timer = window.setInterval(() => {
+      const firstGroup = carousel.querySelector<HTMLElement>('.course-carousel-group')
+      const loopWidth = firstGroup?.getBoundingClientRect().width ?? 0
+      if (!loopWidth) return
+      if (carousel.scrollLeft >= loopWidth - 1) carousel.scrollLeft -= loopWidth
+      carousel.scrollLeft += 0.8
+    }, 16)
+    return () => window.clearInterval(timer)
+  }, [screen])
 
   useEffect(() => {
     function restoreRoute() {
@@ -368,6 +383,20 @@ export default function App() {
     setScreen('learn')
   }
 
+  function moveCourseCarousel(direction: -1 | 1) {
+    const carousel = courseCarouselRef.current
+    if (!carousel) return
+    const firstGroup = carousel.querySelector<HTMLElement>('.course-carousel-group')
+    const poster = carousel.querySelector<HTMLElement>('.course-poster')
+    const gap = Number.parseFloat(firstGroup ? window.getComputedStyle(firstGroup).gap : '19') || 19
+    const step = (poster?.getBoundingClientRect().width ?? 315) + gap
+    const loopWidth = firstGroup?.getBoundingClientRect().width ?? carousel.scrollWidth / 2
+    let target = carousel.scrollLeft + step * direction
+    if (direction < 0 && target < 0) target += loopWidth
+    if (direction > 0 && target >= loopWidth) target -= loopWidth
+    carousel.scrollTo({ left: target, behavior: 'smooth' })
+  }
+
   function completeLesson() {
     if (answer !== lesson.answer) return
     const next = [...new Set([...completedLessons, activeLesson])].sort((a, b) => a - b)
@@ -408,10 +437,7 @@ export default function App() {
         <a className="brand" href="#inicio" onClick={() => setScreen('home')} aria-label="CodeSocial, início">
           <span className="brand-mark">&lt;/&gt;</span><span>CodeSocial</span>
         </a>
-        <nav aria-label="Navegação principal">
-          <a href="/aprender" onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', '/aprender'); setScreen('topics') }}>Aprender</a>
-          <a className="nav-cta" href="/aprender" onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', '/aprender'); setScreen('topics') }}>Começar <span aria-hidden="true">↗</span></a>
-        </nav>
+
       </header>}
 
       {screen === 'home' ? (
@@ -427,6 +453,34 @@ export default function App() {
             </div>
             <div className="hero-mascot-wrap"><div className="mascot-orbit" aria-hidden="true"/><img className="hero-mascot" src="/mascote-bit.png" alt="Bit, mascote do CodeSocial, segurando um livro de programação"/><div className="mascot-greeting"><span>Oi, eu sou o Bit!</span><small>Vamos aprender juntos?</small></div><span className="mascot-spark spark-one" aria-hidden="true">✦</span><span className="mascot-spark spark-two" aria-hidden="true">✦</span></div>
           </section>
+          <section className="project-intro page-width">
+            <div className="project-intro-copy"><p className="eyebrow"><span className="eyebrow-line" /> SOBRE O CODESOCIAL</p><h2>Programação para todo mundo, desde o primeiro passo.</h2><p>O CodeSocial é um projeto educacional gratuito para quem quer começar a programar com confiança. As aulas estão em português, usam exemplos práticos e não exigem cadastro.</p></div>
+            <div className="project-points"><article><span>01</span><div><h3>Aprenda fazendo</h3><p>Conceitos curtos, exemplos claros e atividades para colocar cada ideia em prática.</p></div></article><article><span>02</span><div><h3>No seu ritmo</h3><p>Avance pelas trilhas quando quiser e acompanhe seu progresso neste dispositivo.</p></div></article><article><span>03</span><div><h3>Comece do zero</h3><p>Não precisa ter experiência: cada assunto parte do básico e constrói o próximo passo.</p></div></article></div>
+          </section>
+          <section className="project-journey">
+            <div className="page-width"><div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> COMO FUNCIONA</p><h2>Uma jornada simples, passo a passo.</h2></div><p className="section-aside">Explore os temas, escolha uma trilha e pratique com atividades interativas.</p></div>
+              <div className="journey-cards"><article><span className="journey-number">01</span><h3>Escolha um tema</h3><p>Explore lógica, JavaScript, banco de dados, Python ou inteligência artificial.</p></article><article><span className="journey-number">02</span><h3>Siga as aulas</h3><p>Aprenda um conceito de cada vez com explicações e exemplos do cotidiano.</p></article><article><span className="journey-number">03</span><h3>Pratique e avance</h3><p>Responda atividades, receba feedback e acompanhe as etapas concluídas.</p></article></div>
+            </div>
+          </section>
+          <section className="project-topics">
+            <div className="page-width project-topics-intro"><p className="eyebrow"><span className="eyebrow-line" /> TRILHAS DISPONÍVEIS</p><h2>Conhecimento para construir suas ideias.</h2><p>Todo projeto começa com curiosidade. Explore as trilhas, descubra como cada tecnologia se conecta ao mundo real e escolha por onde quer começar. Os conteúdos apresentam os fundamentos com calma, ajudam você a praticar e conectam cada nova ideia ao que já aprendeu.</p><div className="topics-count"><span>05</span> caminhos para explorar <i/> no seu ritmo</div></div>
+            <div className="course-carousel-shell"><div className="course-carousel-controls"><button type="button" onClick={() => moveCourseCarousel(-1)} aria-label="Trilha anterior">‹</button><button type="button" onClick={() => moveCourseCarousel(1)} aria-label="Próxima trilha">›</button></div>
+            <div className="course-carousel" ref={courseCarouselRef} onWheel={(event) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) { event.preventDefault(); event.currentTarget.scrollLeft += event.deltaY } }} tabIndex={0} role="region" aria-roledescription="carrossel" aria-label="Carrossel de trilhas de aprendizagem"><div className="course-carousel-track">
+              {[0, 1, 2, 3, 4, 5].map((copy) => <div className="course-carousel-group" key={copy} aria-hidden={copy > 0}>{([
+                { id: 'logic' as CourseId, number: '01', title: 'Lógica de programação', subtitle: 'O começo de toda boa ideia.', description: 'Algoritmos, condições e repetições para decompor problemas e planejar soluções.', icon: '</>', logo: null, tone: 'logic', tags: ['Algoritmos', 'Fluxogramas'] },
+                { id: 'javascript' as CourseId, number: '02', title: 'JavaScript', subtitle: 'A linguagem por trás da web interativa.', description: 'ECMAScript, DOM e eventos para criar interfaces e experiências interativas.', icon: 'JS', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg', tone: 'javascript', tags: ['ECMAScript', 'DOM'] },
+                { id: 'database' as CourseId, number: '03', title: 'Banco de dados', subtitle: 'Informação organizada para aplicações.', description: 'SQL e PostgreSQL: tabelas, relações e consultas para aplicações reais.', icon: '▤', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg', tone: 'database', tags: ['PostgreSQL', 'SQL'] },
+                { id: 'python' as CourseId, number: '04', title: 'Python', subtitle: 'Uma linguagem clara e versátil.', description: 'Python 3, funções e estruturas de dados para automação e análise.', icon: 'Py', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg', tone: 'python', tags: ['Python 3', 'Automação'] },
+                { id: 'ai' as CourseId, number: '05', title: 'Inteligência artificial', subtitle: 'Modelos, aprendizado e criação.', description: 'Machine learning e IA generativa, com atenção a aplicações e uso responsável.', icon: '✳', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg', tone: 'ai', tags: ['TensorFlow', 'IA generativa'] },
+              ]).map((course) => <article className={`course-poster course-poster-${course.tone}`} key={course.id}>
+                <span className="poster-topline"><span>TRILHA {course.number}</span><span>12 AULAS <i/> 3 NÍVEIS</span></span><span className="poster-art" aria-hidden="true"><span className="poster-orbit"/><span className={`poster-icon ${course.logo ? 'poster-icon-has-logo' : ''}`}>{course.logo && <img className="poster-logo" src={course.logo} alt="" loading="lazy" onError={(event) => { event.currentTarget.parentElement?.classList.remove('poster-icon-has-logo'); event.currentTarget.remove() }}/>}<span className="poster-icon-fallback">{course.icon}</span></span><span className="poster-spark">✦</span></span><span className="poster-copy"><span className="poster-kicker">{course.subtitle}</span><strong>{course.title}</strong><span className="poster-description">{course.description}</span><span className="poster-tags">{course.tags.map((tag) => <i key={tag}>{tag}</i>)}</span></span>
+              </article>)}</div>)}
+            </div></div></div><div className="carousel-hint page-width"><span className="carousel-hint-dot"/> Use as setas, a roda do mouse ou deslize para explorar todas as trilhas.</div>
+          </section>
+          <section className="project-manifesto"><div className="page-width manifesto-grid"><div className="manifesto-mark" aria-hidden="true">&lt;/&gt;</div><div><p className="eyebrow"><span className="eyebrow-line" /> NOSSA PROPOSTA</p><h2>Aprender tecnologia também deve ser acessível.</h2><p>A internet está cheia de ferramentas e serviços construídos com código, mas o primeiro contato com programação pode parecer distante. O CodeSocial nasceu para tornar esse começo mais acolhedor: com conteúdo em português, linguagem direta e espaço para experimentar sem medo de errar.</p><p>Aqui, aprender não significa decorar comandos. Significa entender como decompor uma ideia, testar possibilidades e melhorar uma solução aos poucos. Cada exercício é uma oportunidade de praticar esse jeito de pensar, com feedback para ajudar você a seguir em frente.</p><p>O projeto é gratuito e foi pensado para que você possa explorar sem criar uma conta. Seu progresso fica salvo no navegador deste dispositivo, para que seja simples retomar a trilha quando voltar.</p></div></div></section>
+          <section className="project-details page-width"><div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> FEITO PARA APRENDER DE VERDADE</p><h2>Mais do que assistir: entender, testar, descobrir.</h2></div><p className="section-aside">A confiança vem com prática. Por isso, cada etapa combina explicação, exemplo e participação.</p></div><div className="details-grid"><article className="detail-card detail-card-highlight"><span className="detail-icon">✳</span><h3>Explicações com contexto</h3><p>Os conceitos aparecem ligados a situações que fazem sentido. Em vez de começar por termos difíceis, mostramos a ideia, explicamos por que ela é útil e só então aproximamos o assunto do código.</p></article><article className="detail-card"><span className="detail-icon">⌘</span><h3>Prática em pequenas etapas</h3><p>Uma atividade curta ajuda a conferir o entendimento antes de seguir. Se a resposta ainda não estiver certa, as dicas convidam a pensar de outro jeito e tentar novamente.</p></article><article className="detail-card"><span className="detail-icon">↗</span><h3>Progresso que respeita seu ritmo</h3><p>Você escolhe quando estudar e pode retomar de onde parou. As trilhas organizam os assuntos em níveis para que o caminho pareça possível, mesmo no primeiro dia.</p></article></div></section>
+          <section className="project-faq"><div className="page-width faq-layout"><div><p className="eyebrow"><span className="eyebrow-line" /> PERGUNTAS FREQUENTES</p><h2>Antes de começar, vale saber.</h2><p>Um bom primeiro passo começa com expectativas claras. Reunimos algumas respostas para você conhecer melhor a experiência.</p></div><div className="faq-list"><details><summary>Preciso saber programar para começar?</summary><p>Não. As trilhas foram pensadas para iniciantes e começam pelos fundamentos. Você pode avançar sem experiência prévia e construir seu entendimento aula por aula.</p></details><details><summary>Preciso criar uma conta ou pagar?</summary><p>Não. O conteúdo é gratuito e você pode começar sem cadastro. O progresso é armazenado localmente no navegador que está usando.</p></details><details><summary>Como escolho minha primeira trilha?</summary><p>Se estiver em dúvida, comece por lógica de programação: ela ajuda a organizar ideias e resolver problemas. Se já tem curiosidade por uma tecnologia específica, também pode explorar os outros temas.</p></details><details><summary>Quanto tempo preciso reservar?</summary><p>Você decide. As aulas são divididas em partes curtas para facilitar uma pausa e uma retomada. Não existe prazo para concluir uma trilha.</p></details></div></div></section>
+          <section className="project-invitation page-width"><div><p className="eyebrow"><span className="eyebrow-line" /> SEU PRÓXIMO PASSO</p><h2>Toda pessoa que programa começou sem saber.</h2><p>Escolha uma ideia, faça sua primeira pergunta e descubra como o código pode ajudar a transformá-la em algo real. A sua jornada pode começar agora, no seu tempo e do seu jeito.</p><a className="button button-primary" href="/aprender" onClick={(event)=>{event.preventDefault();window.history.pushState({},'','/aprender');setScreen('topics')}}>Explorar as trilhas <span aria-hidden="true">→</span></a></div><span className="invitation-spark invitation-spark-one" aria-hidden="true">✦</span><span className="invitation-spark invitation-spark-two" aria-hidden="true">✧</span></section>
         </main>
       ) : screen === 'topics' ? (
         <main className="topics-page page-width">
