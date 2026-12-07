@@ -193,6 +193,99 @@ function readProgress(courseId: CourseId) {
   }
 }
 
+type CodeLanguage = 'javascript' | 'python' | 'sql'
+
+const languageLabels: Record<CodeLanguage, { name: string; short: string; runtime: string }> = {
+  javascript: { name: 'JavaScript', short: 'JS', runtime: 'JavaScript · execução local' },
+  python: { name: 'Python', short: 'PY', runtime: 'Python · Pyodide no navegador' },
+  sql: { name: 'SQL', short: 'SQL', runtime: 'SQLite · banco de dados temporário' },
+}
+
+function CodePlayground({ initialCode, language }: { initialCode: string; language: CodeLanguage }) {
+  const [code, setCode] = useState(initialCode)
+  const [output, setOutput] = useState('')
+  const [running, setRunning] = useState(false)
+
+  function runCode() {
+    setOutput('')
+    setRunning(true)
+    const javascriptWorker = `
+      self.fetch = () => Promise.reject(new Error('Requisições de rede estão desativadas neste exercício.'));
+      self.importScripts = () => { throw new Error('Importações estão desativadas neste exercício.'); };
+      self.XMLHttpRequest = undefined; self.WebSocket = undefined; self.EventSource = undefined;
+      self.onmessage = ({ data }) => {
+        const lines = [];
+        const format = (value) => typeof value === 'string' ? value : JSON.stringify(value);
+        const consoleProxy = { log: (...args) => lines.push(args.map(format).join(' ')), info: (...args) => lines.push(args.map(format).join(' ')), warn: (...args) => lines.push('Aviso: ' + args.map(format).join(' ')), error: (...args) => lines.push('Erro: ' + args.map(format).join(' ')) };
+        try { new Function('console', data)(consoleProxy); postMessage({ lines }); }
+        catch (error) { postMessage({ lines, error: error.name + ': ' + error.message }); }
+      };
+    `
+    const pythonWorker = `
+      self.onmessage = async ({ data }) => {
+        try {
+          importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
+          const pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/' });
+          self.fetch = () => Promise.reject(new Error('Requisições de rede estão desativadas neste exercício.'));
+          self.XMLHttpRequest = undefined; self.WebSocket = undefined; self.EventSource = undefined; self.importScripts = () => { throw new Error('Importações estão desativadas neste exercício.'); };
+          const lines = [];
+          pyodide.setStdout({ batched: (line) => lines.push(line) });
+          pyodide.setStderr({ batched: (line) => lines.push('Erro: ' + line) });
+          await pyodide.runPythonAsync(data);
+          postMessage({ lines });
+        } catch (error) { postMessage({ lines: [], error: error.name + ': ' + error.message }); }
+      };
+    `
+    const sqlWorker = `
+      self.onmessage = async ({ data }) => {
+        try {
+          importScripts('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js');
+          const SQL = await initSqlJs({ locateFile: (file) => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + file });
+          const db = new SQL.Database();
+          db.run("CREATE TABLE livros (id INTEGER PRIMARY KEY, titulo TEXT, autor TEXT, editora_id INTEGER); CREATE TABLE editoras (id INTEGER PRIMARY KEY, nome TEXT); INSERT INTO livros (id, titulo, autor, editora_id) VALUES (1, 'O sol', 'Ana', 1), (2, 'Mar aberto', 'Bia', 2), (3, 'Novo título', 'Caio', 1); INSERT INTO editoras (id, nome) VALUES (1, 'Aurora'), (2, 'Horizonte');");
+          const results = db.exec(data);
+          const lines = results.flatMap((result) => [result.columns.join(' | '), ...result.values.map((row) => row.map((value) => value === null ? 'NULL' : String(value)).join(' | '))]);
+          postMessage({ lines: lines.length ? lines : ['Comando executado. Nenhuma linha retornada.'] });
+          db.close();
+        } catch (error) { postMessage({ lines: [], error: error.name + ': ' + error.message }); }
+      };
+    `
+    const workerSource = language === 'python' ? pythonWorker : language === 'sql' ? sqlWorker : javascriptWorker
+    const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
+    const worker = new Worker(url)
+    const timeout = window.setTimeout(() => {
+      worker.terminate()
+      URL.revokeObjectURL(url)
+      setOutput('A execução demorou demais e foi interrompida. Confira o código e tente novamente.')
+      setRunning(false)
+    }, language === 'javascript' ? 2000 : 30000)
+    worker.onmessage = ({ data }: MessageEvent<{ lines: string[]; error?: string }>) => {
+      window.clearTimeout(timeout)
+      worker.terminate()
+      URL.revokeObjectURL(url)
+      setOutput([...data.lines, ...(data.error ? [data.error] : [])].join('\n') || 'Código executado sem saída.')
+      setRunning(false)
+    }
+    worker.onerror = (event) => {
+      window.clearTimeout(timeout)
+      worker.terminate()
+      URL.revokeObjectURL(url)
+      setOutput(`Erro: ${event.message}`)
+      setRunning(false)
+    }
+    worker.postMessage(code)
+  }
+
+  const languageInfo = languageLabels[language]
+  return <div className="code-playground">
+    <div className="playground-heading"><div><span className="lesson-section-kicker">LABORATÓRIO DE CÓDIGO</span><strong>Escreva e execute {languageInfo.name}</strong></div><span className="playground-language">{languageInfo.short}</span></div>
+    <label className="playground-label" htmlFor="lesson-code-editor">Seu código · edite o exemplo e experimente</label>
+    <textarea id="lesson-code-editor" className="code-editor" value={code} onChange={(event) => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label={`Editor de código ${languageInfo.name}`} />
+    <div className="playground-actions"><button type="button" className="button button-primary" onClick={runCode} disabled={running}>{running ? 'Executando…' : '▶ Executar código'}</button><span>{languageInfo.runtime}</span></div>
+    <div className="playground-output" aria-live="polite"><span>SAÍDA</span><pre>{output || 'O resultado aparecerá aqui.'}</pre></div>
+  </div>
+}
+
 export default function App() {
   const [activeCourse, setActiveCourse] = useState<CourseId>(() => getCourseId(window.location.pathname.split('/')[2]))
   const [activeLevel, setActiveLevel] = useState<LevelId>(() => getCourseLevels(getCourseId(window.location.pathname.split('/')[2])).some((level) => level.id === window.location.pathname.split('/')[3]) ? window.location.pathname.split('/')[3] as LevelId : 'beginner')
@@ -205,7 +298,9 @@ export default function App() {
   })
   const [answer, setAnswer] = useState<number | null>(null)
   const [showHint, setShowHint] = useState(false)
+  const [lessonStep, setLessonStep] = useState(0)
   const [moduleMessage, setModuleMessage] = useState(false)
+  const lessonSteps = ['Objetivo', 'Entenda', 'Exemplo', 'Pratique']
   const lessons = courses[activeCourse].lessons
   const courseLevels = getCourseLevels(activeCourse)
   const currentLevel = courseLevels.find((level) => level.id === activeLevel)!
@@ -243,6 +338,7 @@ export default function App() {
       }
       setAnswer(null)
       setShowHint(false)
+      setLessonStep(0)
     }
     window.addEventListener('popstate', restoreRoute)
     return () => window.removeEventListener('popstate', restoreRoute)
@@ -255,6 +351,7 @@ export default function App() {
     setActiveLesson(index)
     setAnswer(null)
     setShowHint(false)
+    setLessonStep(0)
     window.history.pushState({}, '', `/aprender/${activeCourse}/${nextLevel}/aula-${index + 1}`)
     setScreen('lesson')
   }
@@ -265,6 +362,7 @@ export default function App() {
     setActiveLesson(0)
     setAnswer(null)
     setShowHint(false)
+    setLessonStep(0)
     setModuleMessage(false)
     window.history.pushState({}, '', `/aprender/${courseId}/beginner`)
     setScreen('learn')
@@ -291,6 +389,7 @@ export default function App() {
       window.history.pushState({}, '', `/aprender/${activeCourse}/${nextLevel}/aula-${nextLesson + 1}`)
       setAnswer(null)
       setShowHint(false)
+      setLessonStep(0)
     } else {
       setScreen('learn')
       window.history.pushState({}, '', `/aprender/${activeCourse}/${activeLevel}`)
@@ -301,7 +400,11 @@ export default function App() {
 
   return (
     <>
-      <header className="site-header">
+      {screen === 'lesson' ? <header className={`lesson-app-header course-theme-${activeCourse}`}>
+        <button className="lesson-app-back" type="button" onClick={() => { window.history.pushState({}, '', `/aprender/${activeCourse}/${activeLevel}`); setScreen('learn') }} aria-label="Voltar para a trilha"><span aria-hidden="true">‹</span><b>CodeSocial</b></button>
+        <div className="lesson-app-progress"><strong>{courses[activeCourse].title}: {currentLevel.title}</strong><div><span className="lesson-app-progress-track"><i style={{ width: `${totalProgress}%` }}/></span><small>{completedLessons.length}/{lessons.length} aulas · {totalProgress}%</small></div></div>
+        <span className="lesson-app-avatar" aria-label="CodeSocial">CS</span>
+      </header> : <header className="site-header">
         <a className="brand" href="#inicio" onClick={() => setScreen('home')} aria-label="CodeSocial, início">
           <span className="brand-mark">&lt;/&gt;</span><span>CodeSocial</span>
         </a>
@@ -309,7 +412,7 @@ export default function App() {
           <a href="/aprender" onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', '/aprender'); setScreen('topics') }}>Aprender</a>
           <a className="nav-cta" href="/aprender" onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', '/aprender'); setScreen('topics') }}>Começar <span aria-hidden="true">↗</span></a>
         </nav>
-      </header>
+      </header>}
 
       {screen === 'home' ? (
         <main id="inicio">
@@ -334,7 +437,8 @@ export default function App() {
             <p>Escolha um tema e avance no seu ritmo. Você pode voltar e explorar outros assuntos depois.</p>
           </div>
           <div className="topic-cards">
-            <button className="topic-card topic-card-ready" onClick={() => selectCourse('logic')}>
+            <button className="topic-card topic-card-ready topic-card-recommended" onClick={() => selectCourse('logic')}>
+              <span className="topic-recommendation"><span aria-hidden="true">✦</span> Recomendado para iniciantes</span>
               <span className="topic-card-heading"><span className="topic-icon topic-icon-logic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 5-6 7 6 7M16 5l6 7-6 7M14 3l-4 18"/></svg></span><span className="topic-status">01 · 8 AULAS · 3 NÍVEIS</span></span>
               <strong>Lógica de programação</strong><span className="topic-description">Aprenda a organizar ideias, dividir problemas e criar instruções passo a passo.</span>
               <span className="topic-card-bottom">12 aulas · 3 níveis <b aria-hidden="true">→</b></span>
@@ -362,19 +466,20 @@ export default function App() {
           </div>
         </main>
       ) : (
-        <main className={screen === 'lesson' ? 'lesson-page page-width' : 'learn-page page-width'}>
-          {screen === 'lesson' ? <button className="back-link" onClick={() => { window.history.pushState({}, '', `/aprender/${activeCourse}/${activeLevel}`); setScreen('learn') }}>← Voltar para a trilha</button> : <button className="back-link" onClick={() => { window.history.pushState({}, '', '/aprender'); setScreen('topics') }}>Voltar aos temas</button>}
+        <main className={screen === 'lesson' ? `lesson-page course-theme-${activeCourse}` : 'learn-page page-width'}>
+          {screen === 'learn' && <button className="back-link" onClick={() => { window.history.pushState({}, '', '/aprender'); setScreen('topics') }}>Voltar aos temas</button>}
           {screen === 'learn' && (
-          <div className="learn-heading"><p className="eyebrow"><span className="eyebrow-line"/> TRILHA DE APRENDIZADO</p><h1>{courses[activeCourse].title}</h1><p>Conclua as aulas em sequência para desbloquear o próximo nível.</p></div>
-          )}
-
-          {screen === 'learn' && (
-          <section className="path-section page-width" id="trilha">
-            <div className="section-heading">
-              <div><p className="eyebrow"><span className="eyebrow-line"/> SUA TRILHA</p><h2>{courses[activeCourse].title}</h2></div>
-              <p className="section-aside">Aulas com explicações, exemplos e<br/>atividades para praticar cada ideia.</p>
+          <section className="course-curriculum" id="trilha">
+            <div className="course-overview">
+              <div className="course-overview-copy"><p className="eyebrow"><span className="eyebrow-line"/> SUA TRILHA DE APRENDIZADO</p><h1>{courses[activeCourse].title}</h1><p>Avance aula por aula. Cada etapa concluída libera a próxima.</p></div>
+              <div className="course-progress-card">
+                <div className="course-progress-top"><span>SEU PROGRESSO</span><strong>{totalProgress}%</strong></div>
+                <div className="course-progress-track" role="progressbar" aria-label="Progresso da trilha" aria-valuemin={0} aria-valuemax={100} aria-valuenow={totalProgress}><span style={{ width: `${totalProgress}%` }}/></div>
+                <div className="course-progress-bottom"><span>{completedLessons.length} de {lessons.length} aulas concluídas</span><button type="button" onClick={() => openLesson(Math.min(completedLessons.length, lessons.length - 1))}>{completedLessons.length ? 'Continuar trilha' : 'Começar trilha'} <span aria-hidden="true">→</span></button></div>
+              </div>
             </div>
             {moduleMessage && <div className="module-message" role="status"><span>🎉</span><p><strong>Trilha concluída!</strong><br/>Você pode revisar as aulas quando quiser.</p><button onClick={() => setModuleMessage(false)} aria-label="Fechar mensagem">×</button></div>}
+            <div className="curriculum-heading"><div><p className="eyebrow"><span className="eyebrow-line"/> CONTEÚDO</p><h2>Etapas da trilha</h2></div><span>{courseLevels.length} níveis <i/> {lessons.length} aulas</span></div>
             <div className="course-path" aria-label={`Trilha completa de ${courses[activeCourse].title}`}>
               {courseLevels.map((level, levelIndex) => {
                 const unlocked = completedLessons.length >= level.start
@@ -385,7 +490,7 @@ export default function App() {
                   <div className="course-level-heading">
                     <span className={`course-level-marker ${completed ? 'marker-done' : unlocked ? 'marker-unlocked' : ''}`} aria-hidden="true">{completed ? '✓' : unlocked ? String(levelIndex + 1).padStart(2, '0') : '🔒'}</span>
                     <div className="course-level-title"><p className="eyebrow">NÍVEL {String(levelIndex + 1).padStart(2, '0')}</p><h3>{level.title}: {courses[activeCourse].title}</h3><p>{level.description}</p></div>
-                    <span className="course-level-status">{completed ? 'CONCLUÍDO' : current ? 'NÍVEL ATUAL' : unlocked ? `${completedInLevel}/${level.end - level.start} AULAS` : `BLOQUEADO · ${level.start} AULAS`}</span>
+                    <span className="course-level-status">{completed ? 'CONCLUÍDO' : current ? 'NÍVEL ATUAL' : unlocked ? `${completedInLevel}/${level.end - level.start} AULAS` : 'BLOQUEADO'}</span>
                   </div>
                   <ol className="course-level-lessons">
                     {lessons.slice(level.start, level.end).map((item, localIndex) => {
@@ -403,41 +508,27 @@ export default function App() {
                   </ol>
                 </section>
               })}
-            </div>            <div className="path-foot"><span>{String(completedLessons.length).padStart(2, '0')} / {lessons.length} aulas</span><span className="path-progress"><i style={{ width: `${totalProgress}%` }}/></span><span>{totalProgress}% concluído</span></div>
+            </div>
           </section>
           )}
           {screen === 'lesson' && (
-            <div className="lesson-inline lesson page-width" id="lesson-active"><div className="lesson-layout">
-            <aside className="lesson-sidebar">
-              <a className="lesson-home-link" href={`/aprender/${activeCourse}/${activeLevel}`} onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', `/aprender/${activeCourse}/${activeLevel}`); setScreen('learn') }}>‹ Minha trilha</a>
-              <p className="eyebrow"><span className="eyebrow-line"/> {currentLevel.title.toLocaleUpperCase('pt-BR')}</p>
-              <h2>{courses[activeCourse].title}</h2>
-              <div className="lesson-progress" aria-label={`${completedLessons.length} de ${lessons.length} aulas concluídas`}><span style={{ width: `${(completedLessons.length / lessons.length) * 100}%` }}/></div>
-              <p className="sidebar-caption">{completedLessons.length} DE {lessons.length} AULAS CONCLUÍDAS</p>
-              <ol>{lessons.map((item, index) => {
-                const locked = index > completedLessons.length
-                const done = completedLessons.includes(index)
-                return <li key={item.shortTitle} className={index === activeLesson ? 'current' : done ? 'lesson-done' : ''}><button onClick={() => openLesson(index)} disabled={locked} aria-current={index === activeLesson ? 'step' : undefined}><span>{done ? '✓' : locked ? '○' : String(index + 1).padStart(2, '0')}</span>{item.shortTitle}{locked && <small>Após a aula anterior</small>}</button></li>
-              })}</ol>
-              <div className="sidebar-encouragement"><img src="/mascote-bit.png" alt=""/><p><strong>Oi, sou o Bit!</strong>Aprender leva tempo. Você está no caminho certo.</p></div>
-            </aside>
-
+            <div className="lesson-inline lesson" id="lesson-active"><div className="lesson-layout">
             <article className="lesson-content">
               <div className="lesson-heading">
-                <div className="lesson-heading-meta"><p className="eyebrow">{courses[activeCourse].title} <span className="lesson-heading-dot">·</span> {currentLevel.title} <span className="lesson-heading-dot">·</span> AULA {String(activeLesson + 1).padStart(2, '0')} DE {lessons.length}</p><span className="lesson-duration">LEITURA · PRÁTICA</span></div>
+                <div className="lesson-heading-meta"><p className="eyebrow">{courses[activeCourse].title} <span className="lesson-heading-dot">·</span> {currentLevel.title} <span className="lesson-heading-dot">·</span> AULA {String(activeLesson + 1).padStart(2, '0')} DE {lessons.length}</p><span className="lesson-duration">ETAPA {String(lessonStep + 1).padStart(2, '0')} DE 04</span></div>
                 <h1>{lesson.title}</h1>
                 <p className="lesson-lead">{lesson.intro}</p>
               </div>
-              <nav className="lesson-outline" aria-label="Etapas desta aula">
-                <a href="#lesson-objective"><span>01</span> Objetivo</a><a href="#lesson-concept"><span>02</span> Entenda</a><a href="#lesson-example"><span>03</span> Exemplo</a><a href="#lesson-practice"><span>04</span> Pratique</a>
+              <nav className="lesson-outline lesson-outline-mobile" aria-label="Conteúdo desta aula">
+                {lessonSteps.map((step, index) => <button type="button" key={step} className={lessonStep === index ? 'lesson-step-active' : ''} onClick={() => setLessonStep(index)} aria-current={lessonStep === index ? 'step' : undefined}><span>{String(index + 1).padStart(2, '0')}</span>{step}</button>)}
               </nav>
-              <section className="lesson-objective" id="lesson-objective"><span className="lesson-section-kicker">OBJETIVO DE APRENDIZAGEM</span><h2>O que você vai aprender</h2><p>{lessonObjective}</p></section>
-              <section className="concept-card lesson-section" id="lesson-concept"><div className="concept-icon">💡</div><div><span className="lesson-section-kicker">02 · CONCEITO</span><h2>A ideia principal</h2><p>{lesson.concept}</p></div></section>
-              <section className="example-card lesson-section" id="lesson-example"><div className="example-heading"><span className="example-icon">✦</span><div><span className="lesson-section-kicker">03 · EXEMPLO RESOLVIDO</span><h2>{lesson.exampleTitle}</h2></div></div>{lesson.code && <pre className="lesson-code"><code>{lesson.code}</code><span>O computador executa uma linha por vez, de cima para baixo.</span></pre>}<ol className="example-steps">{lesson.example.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, '0')}</span><p>{step}</p></li>)}</ol></section>
-              <aside className="gentle-tip lesson-takeaway"><span>🌿</span><p><strong>Guarde esta ideia</strong>{lesson.tip}</p></aside>
+              {lessonStep === 0 && <section className="lesson-objective lesson-step-page" id="lesson-objective"><span className="lesson-section-kicker">OBJETIVO DE APRENDIZAGEM</span><h2>O que você vai aprender</h2><p>{lessonObjective}</p></section>}
+              {lessonStep === 1 && <div className="lesson-step-page"><section className="concept-card lesson-section" id="lesson-concept"><div className="concept-icon">💡</div><div><span className="lesson-section-kicker">02 · CONCEITO</span><h2>A ideia principal</h2><p>{lesson.concept}</p></div></section><aside className="gentle-tip lesson-takeaway"><span>🌿</span><p><strong>Guarde esta ideia</strong>{lesson.tip}</p></aside></div>}
+              {lessonStep === 2 && <section className="example-card lesson-section lesson-step-page" id="lesson-example"><div className="example-heading"><span className="example-icon">✦</span><div><span className="lesson-section-kicker">03 · EXEMPLO RESOLVIDO</span><h2>{lesson.exampleTitle}</h2></div></div>{lesson.code && <pre className="lesson-code"><code>{lesson.code}</code><span>O computador executa uma linha por vez, de cima para baixo.</span></pre>}<ol className="example-steps">{lesson.example.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, '0')}</span><p>{step}</p></li>)}</ol></section>}
 
-              <section className="exercise-card lesson-section" id="lesson-practice" aria-labelledby="exercise-title">
+              {lessonStep === 3 && <section className="exercise-card lesson-section lesson-step-page" id="lesson-practice" aria-labelledby="exercise-title">
                 <div className="exercise-topline"><span className="exercise-label">04 · PRÁTICA GUIADA</span><span className="exercise-count">ATIVIDADE {String(activeLevelLesson + 1).padStart(2, '0')} DE {currentLevel.end - currentLevel.start}</span></div>
+                {(activeCourse === 'javascript' || activeCourse === 'python' || activeCourse === 'database') && <CodePlayground key={`${activeCourse}-${activeLesson}`} language={activeCourse === 'database' ? 'sql' : activeCourse} initialCode={lesson.code ?? (activeCourse === 'database' ? 'SELECT * FROM livros;' : 'print("Olá, mundo!")')} />}
                 <h2 id="exercise-title">{lesson.question}</h2>
                 <p className="exercise-instruction">Escolha uma resposta. Se ficar em dúvida, peça uma dica.</p>
                 <div className="answer-options">{lesson.options.map((option, index) => {
@@ -449,10 +540,15 @@ export default function App() {
                 {answer !== null && <p className={`answer-feedback ${answer === lesson.answer ? 'feedback-good' : 'feedback-try'}`} role="status"><span>{answer === lesson.answer ? '✨' : '💛'}</span>{answer === lesson.answer ? lesson.correct : lesson.retry}</p>}
                 {showHint && <p className="hint-message" role="status"><span>💡</span>{lesson.hint}</p>}
                 <div className="exercise-actions"><button className="hint-button" onClick={() => setShowHint(!showHint)} aria-expanded={showHint}>{showHint ? 'Esconder dica' : 'Preciso de uma dica'} <span aria-hidden="true">{showHint ? '−' : '?'}</span></button><button className="button button-primary lesson-next" disabled={answer !== lesson.answer} onClick={completeLesson}>{activeLesson === lessons.length - 1 ? 'Concluir trilha' : 'Entendi, próxima aula'} <span aria-hidden="true">→</span></button></div>
-              </section>
-              {lessonSources.length > 0 && <aside className="lesson-sources" aria-label="Fontes para aprofundar"><span className="lesson-section-kicker">05 · CONTINUE ESTUDANDO</span><strong>Fontes para aprofundar</strong><ul>{lessonSources.map((source) => <li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label}<span aria-hidden="true"> ↗</span></a></li>)}</ul></aside>}
+              </section>}
+              {lessonStep === 3 && lessonSources.length > 0 && <aside className="lesson-sources" aria-label="Fontes para aprofundar"><span className="lesson-section-kicker">05 · CONTINUE ESTUDANDO</span><strong>Fontes para aprofundar</strong><ul>{lessonSources.map((source) => <li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label}<span aria-hidden="true"> ↗</span></a></li>)}</ul></aside>}
+              {lessonStep < 3 && <div className="lesson-step-controls"><button type="button" onClick={() => setLessonStep((step) => Math.max(0, step - 1))} disabled={lessonStep === 0}>← Etapa anterior</button><span>{String(lessonStep + 1).padStart(2, '0')} / 04</span><button type="button" onClick={() => setLessonStep((step) => Math.min(3, step + 1))}>Próxima etapa <span aria-hidden="true">→</span></button></div>}
               <p className="lesson-footer-note">Sem pressa. Você pode voltar e rever esta aula quando quiser.</p>
             </article>
+            <nav className="lesson-outline" aria-label="Conteúdo desta aula">
+              <span className="lesson-outline-heading">NESTA AULA</span>
+              {lessonSteps.map((step, index) => <button type="button" key={step} className={lessonStep === index ? 'lesson-step-active' : ''} onClick={() => setLessonStep(index)} aria-current={lessonStep === index ? 'step' : undefined}><span>{String(index + 1).padStart(2, '0')}</span>{step}</button>)}
+            </nav>
           </div>
 </div>
           )}
