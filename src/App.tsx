@@ -1,613 +1,116 @@
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { allLessons, modules } from './data/course'
 
-type CourseId = 'logic' | 'javascript' | 'database' | 'python' | 'ai'
-type Lesson = { title: string; shortTitle: string; intro: string; objective?: string; concept: string; exampleTitle: string; example: string[]; code: string | null; tip: string; question: string; options: string[]; answer: number; hint: string; correct: string; retry: string; sources?: { label: string; href: string }[] }
-
-const logicLessons: Lesson[] = [
-  {
-    title: 'O que é programar?',
-    shortTitle: 'O que é programar?',
-    intro: 'Programar é descrever uma solução em instruções que um computador consegue executar. Para isso, transformamos uma necessidade em passos claros, definimos quais informações entram e o que deve sair no final.',
-    objective: 'Ao final, você vai conseguir explicar o que é um programa, reconhecer entrada, processamento e saída, e organizar instruções numa ordem que produza o resultado esperado.',
-    concept: 'Um algoritmo é um plano finito de passos para resolver um problema. Um programa expressa esse plano numa linguagem que o computador consegue executar. Em geral, o programa recebe uma entrada, processa os dados seguindo regras e produz uma saída. O computador não completa etapas que ficaram implícitas: ele executa as instruções dadas. A comparação com uma receita ajuda a pensar em sequência, mas programas também precisam definir com precisão como tratar dados e decisões.',
-    exampleTitle: 'Um programa de saudação: entrada, processamento e saída',
-    example: ['Entrada: o nome guardado na variável `nome`.', 'Processamento: combinar o nome com o texto “Olá”.', 'Saída: mostrar a saudação na tela.', 'Se o nome mudar, o mesmo algoritmo pode produzir outra saudação.'],
-    code: 'nome = "Lia"\nmensagem = "Olá, " + nome\nprint(mensagem)',
-    tip: 'Antes de escrever código, diga com suas palavras qual informação entra, o que o programa faz com ela e qual resultado deve aparecer.',
-    question: 'Um programa recebe um nome, junta esse dado ao texto “Olá, ” e mostra o resultado. Qual parte é o processamento?',
-    options: ['O nome recebido pelo programa', 'Juntar o texto “Olá, ” ao nome', 'A saudação que aparece na tela'],
-    answer: 1,
-    hint: 'Separe as três etapas: informação recebida, transformação realizada e resultado mostrado.',
-    correct: 'Exato! O processamento é a transformação: combinar o texto com o nome. O nome é a entrada, e a saudação exibida é a saída.',
-    retry: 'Pense no que o programa faz com o nome antes de exibir a saudação. Essa transformação é o processamento.',
-  },
-  {
-    title: 'Instruções e sequência',
-    shortTitle: 'Instruções em ordem',
-    intro: 'Um computador lê as instruções na ordem em que elas aparecem. Trocar a posição de um passo pode mudar o resultado.',
-    concept: 'Na programação, cada linha costuma representar uma instrução. Vamos começar com `print()`, que mostra uma mensagem na tela.',
-    exampleTitle: 'Três instruções em Python',
-    example: ['print("Olá!")', 'print("Estou aprendendo")', 'print("Python")'],
-    code: 'print("Olá!")\nprint("Estou aprendendo")\nprint("Python")',
-    tip: 'Leia o código de cima para baixo. A saída aparece na mesma ordem das instruções.',
-    question: 'O programa precisa mostrar “Bom dia!” antes de “Vamos programar!”. Qual código está na ordem certa?',
-    options: ['print("Vamos programar!") e depois print("Bom dia!")', 'print("Bom dia!") e depois print("Vamos programar!")', 'As duas mensagens na mesma instrução, sem separação'],
-    answer: 1,
-    hint: 'A primeira mensagem que aparece no código é a primeira que o computador mostra.',
-    correct: 'Perfeito! Como “Bom dia!” aparece primeiro no código, ela também aparece primeiro na tela.',
-    retry: 'Confira a ordem pedida: “Bom dia!” deve aparecer primeiro. Qual opção começa com essa mensagem?',
-  },
-  {
-    title: 'Pensando em passos',
-    shortTitle: 'Divida o problema',
-    intro: 'Problemas grandes ficam mais fáceis quando você divide o trabalho em pequenas ações que consegue conferir uma por uma.',
-    concept: 'Esse planejamento antes do código é chamado de algoritmo: um conjunto de passos claros para resolver uma tarefa.',
-    exampleTitle: 'Algoritmo para sair de casa',
-    example: ['Conferir se está com a chave', 'Pegar a mochila', 'Abrir a porta', 'Sair e fechar a porta'],
-    code: null,
-    tip: 'Se um passo depende de outro, coloque primeiro aquilo de que você precisa.',
-    question: 'Você quer enviar uma mensagem pelo celular. O que precisa acontecer antes de apertar “Enviar”?',
-    options: ['Abrir a conversa e escrever a mensagem', 'Guardar o celular e esperar', 'Apertar “Enviar” e depois abrir a conversa'],
-    answer: 0,
-    hint: 'Para enviar uma mensagem, ela precisa estar escrita e a conversa precisa estar aberta.',
-    correct: 'Boa! Abrir a conversa e escrever a mensagem são passos necessários antes de enviar.',
-    retry: 'Pense no que o botão “Enviar” envia. A mensagem e a conversa precisam estar prontas primeiro.',
-  },
-  {
-    title: 'Desafio: organize a rotina',
-    shortTitle: 'Desafio final',
-    intro: 'Hora de juntar tudo: leia o objetivo, pense nos passos necessários e escolha a sequência que realmente funciona.',
-    concept: 'Você já praticou instruções, ordem e divisão de problemas. Use essas três ideias para resolver o desafio.',
-    exampleTitle: 'Seu desafio',
-    example: ['Objetivo: regar uma planta', 'Pense no que você precisa ter em mãos', 'Organize os passos até a água chegar à planta'],
-    code: null,
-    tip: 'Não tenha pressa. Imagine a cena acontecendo e procure o primeiro passo que torna os seguintes possíveis.',
-    question: 'Qual sequência é a melhor para regar uma planta?',
-    options: ['Pegar o regador, colocar água, regar a planta', 'Regar a planta, procurar o regador, colocar água', 'Colocar água na planta, pegar o regador, procurar a planta'],
-    answer: 0,
-    hint: 'Você vai precisar do regador e da água antes de conseguir regar.',
-    correct: 'Você conseguiu! Organizou a tarefa em passos claros e na ordem certa. Essa é uma habilidade essencial para programar.',
-    retry: 'Quase. Primeiro prepare o que vai usar; depois faça a ação principal. Qual opção segue essa ordem?',
-  },
-]
-
-const javascriptLessons: Lesson[] = [
-  { title: 'Sua primeira linha em JavaScript', shortTitle: 'Primeiro código', intro: 'JavaScript dá instruções ao navegador e também pode rodar em outros ambientes. Vamos começar mostrando uma mensagem.', concept: 'Uma função é uma ação pronta. `console.log()` escreve uma informação no console para ajudar a acompanhar o programa.', exampleTitle: 'Mostrando uma mensagem', example: ['console.log("Olá, mundo!")', 'O navegador executa a instrução', 'A mensagem aparece no console'], code: 'console.log("Olá, mundo!")', tip: 'O console ajuda a observar o que o programa está fazendo.', question: 'Qual linha mostra uma mensagem no console?', options: ['show("Olá")', 'console.log("Olá")', 'write.console("Olá")'], answer: 1, hint: 'Procure o nome do objeto do console e a função que registra uma mensagem.', correct: 'Isso! `console.log()` mostra a mensagem no console.', retry: 'Em JavaScript, usamos `console.log()` para registrar uma mensagem.' },
-  { title: 'Variáveis e valores', shortTitle: 'Variáveis', intro: 'Variáveis guardam valores para que o programa possa usá-los mais tarde.', concept: '`const` cria uma referência que não será reatribuída. `let` permite atualizar o valor guardado.', exampleTitle: 'Guardando nome e pontos', example: ['const nome = "Lia"', 'let pontos = 0', 'pontos = pontos + 10'], code: 'const nome = "Lia"\nlet pontos = 0\npontos = pontos + 10', tip: 'Escolha nomes que expliquem o que cada valor representa.', question: 'Qual declaração faz sentido para uma pontuação que vai mudar?', options: ['let pontos = 0', 'const pontos = 0, depois alterar pontos', 'guardar pontos = 0'], answer: 0, hint: 'A pontuação será atualizada, então use uma declaração que permita reatribuição.', correct: 'Certo! `let` permite atualizar a variável pontos.', retry: 'Como pontos vai mudar, use `let`.' },
-  { title: 'Decisões com if e else', shortTitle: 'Condições', intro: 'Um programa pode escolher o que fazer conforme uma condição seja verdadeira ou falsa.', concept: '`if` executa um bloco quando a condição é verdadeira. `else` oferece outro caminho.', exampleTitle: 'Verificando a idade', example: ['const idade = 18', 'if (idade >= 18) { ... }', 'else { ... }'], code: 'const idade = 18\nif (idade >= 18) {\n  console.log("Maior de idade")\n} else {\n  console.log("Menor de idade")\n}', tip: 'Leia a condição como uma pergunta que pode ser verdadeira ou falsa.', question: 'O que acontece quando `temperatura > 30` é verdadeiro?', options: ['O bloco dentro do if é executado', 'O programa apaga a variável', 'O navegador fecha'], answer: 0, hint: '`if` executa seu bloco quando a condição é verdadeira.', correct: 'Isso. O código dentro do `if` roda quando a condição é verdadeira.', retry: 'A condição decide se o bloco do `if` será executado.' },
-  { title: 'Repetição e funções', shortTitle: 'Loops e funções', intro: 'Loops repetem tarefas e funções dão nome a um conjunto de instruções que você pode reutilizar.', concept: '`for` percorre uma sequência de repetições. Uma função pode receber dados e devolver um resultado.', exampleTitle: 'Somando dois números', example: ['function somar(a, b) {', '  return a + b', '}', 'somar(2, 3) devolve 5'], code: 'function somar(a, b) {\n  return a + b\n}\nconsole.log(somar(2, 3))', tip: 'Divida o programa em pequenas funções com uma responsabilidade clara.', question: 'Para executar o mesmo bloco várias vezes, qual recurso é adequado?', options: ['Um loop', 'Um comentário', 'Uma string'], answer: 0, hint: 'O nome desse recurso está relacionado a repetir instruções.', correct: 'Boa! Loops repetem um bloco de código.', retry: 'Use um loop quando quiser repetir instruções.' },
-]
-
-const databaseLessons: Lesson[] = [
-  { title: 'Como os dados se organizam', shortTitle: 'Tabelas e registros', intro: 'Bancos de dados guardam informações de forma organizada para que um sistema possa consultar e atualizar esses dados.', concept: 'Em uma tabela, cada coluna descreve um tipo de dado e cada linha representa um registro, como uma pessoa ou produto.', exampleTitle: 'Tabela de livros', example: ['id: identificador', 'titulo: nome do livro', 'autor: quem escreveu', 'Cada linha representa um livro'], code: null, tip: 'Pense em uma planilha: colunas definem os campos e linhas guardam registros.', question: 'Em uma tabela de livros, o que uma linha representa?', options: ['Um livro', 'O nome de uma coluna', 'A tabela inteira'], answer: 0, hint: 'A linha reúne os valores de um único item.', correct: 'Isso! Cada linha representa um registro, neste caso, um livro.', retry: 'Uma linha reúne os campos preenchidos para um item.' },
-  { title: 'Consultando com SELECT', shortTitle: 'Buscar informações', intro: 'Consultas permitem encontrar apenas as informações necessárias em uma tabela.', concept: '`SELECT` escolhe as colunas e `FROM` indica a tabela de onde os dados vêm. `WHERE` filtra os resultados.', exampleTitle: 'Encontrando livros de Ana', example: ['SELECT titulo', 'FROM livros', 'WHERE autor = "Ana";'], code: 'SELECT titulo\nFROM livros\nWHERE autor = \'Ana\';', tip: 'Leia a consulta de cima para baixo: o que mostrar, de onde buscar e como filtrar.', question: 'Qual comando SQL consulta dados de uma tabela?', options: ['SELECT', 'PAINT', 'REPEAT'], answer: 0, hint: 'É a palavra usada para selecionar as colunas que você quer ver.', correct: 'Certo! `SELECT` inicia uma consulta de leitura.', retry: '`SELECT` seleciona os dados que serão exibidos.' },
-  { title: 'Adicionando e alterando dados', shortTitle: 'Inserir e atualizar', intro: 'Além de ler dados, aplicações precisam cadastrar novos registros e atualizar os que já existem.', concept: '`INSERT INTO` adiciona registros. `UPDATE` altera valores; use `WHERE` para limitar quais linhas serão afetadas.', exampleTitle: 'Atualizando um livro', example: ['UPDATE livros', 'SET titulo = "Novo título"', 'WHERE id = 3;'], code: 'UPDATE livros\nSET titulo = \'Novo título\'\nWHERE id = 3;', tip: 'Antes de atualizar, confira se a condição `WHERE` identifica o registro certo.', question: 'Qual cláusula limita a atualização a um registro específico?', options: ['WHERE', 'FROM', 'PRINT'], answer: 0, hint: 'Ela funciona como um filtro para escolher quais linhas serão alteradas.', correct: 'Isso! `WHERE` seleciona as linhas que serão atualizadas.', retry: 'Use `WHERE` para restringir a alteração.' },
-  { title: 'Relacionando tabelas', shortTitle: 'Chaves e relações', intro: 'Separar dados em tabelas evita repetição. Chaves permitem relacionar registros entre essas tabelas.', concept: 'Uma chave primária identifica um registro. Uma chave estrangeira aponta para um registro em outra tabela; `JOIN` combina dados relacionados.', exampleTitle: 'Livros e editoras', example: ['editoras.id identifica cada editora', 'livros.editora_id aponta para editoras.id', 'JOIN reúne título e nome da editora'], code: 'SELECT livros.titulo, editoras.nome\nFROM livros\nJOIN editoras ON livros.editora_id = editoras.id;', tip: 'Relacione campos que representam o mesmo identificador.', question: 'Para que serve uma chave estrangeira?', options: ['Relacionar um registro a outro registro em outra tabela', 'Colorir uma tabela', 'Apagar todas as linhas'], answer: 0, hint: 'Ela aponta para uma chave primária em outra tabela.', correct: 'Perfeito! A chave estrangeira conecta registros relacionados.', retry: 'Ela guarda a referência para um registro relacionado.' },
-]
-
-const pythonLessons: Lesson[] = [
-  { title: 'Seu primeiro programa em Python', shortTitle: 'Primeiro programa', intro: 'Python é uma linguagem usada para criar programas, automatizar tarefas e trabalhar com dados.', concept: '`print()` mostra informações na tela. Os comandos são executados na ordem em que aparecem.', exampleTitle: 'Exibindo uma mensagem', example: ['print("Olá, mundo!")', 'O Python executa print', 'A mensagem aparece na tela'], code: 'print("Olá, mundo!")', tip: 'Experimente mudar o texto entre aspas e executar novamente.', question: 'Qual função exibe uma mensagem em Python?', options: ['print()', 'show()', 'echo.text()'], answer: 0, hint: 'O nome da função em Python significa “imprimir”.', correct: 'Isso! `print()` exibe um valor.', retry: 'A função usada para exibir valores é `print()`.' },
-  { title: 'Variáveis e tipos', shortTitle: 'Variáveis e tipos', intro: 'Uma variável associa um nome a um valor, como um texto, um número ou um valor verdadeiro/falso.', concept: 'Python identifica o tipo do valor automaticamente. Textos usam aspas; números podem ser inteiros ou decimais.', exampleTitle: 'Guardando dados', example: ['nome = "Bia"', 'idade = 12', 'estudando = True'], code: 'nome = "Bia"\nidade = 12\nestudando = True', tip: 'Use nomes claros e mantenha o mesmo tipo de dado para cada finalidade.', question: 'Qual destes valores é um texto em Python?', options: ['"Olá"', '42', 'True'], answer: 0, hint: 'Textos aparecem entre aspas.', correct: 'Certo! "Olá" é uma string, um valor de texto.', retry: 'A opção entre aspas é o texto.' },
-  { title: 'Decisões com if', shortTitle: 'Condições', intro: 'Condições permitem executar instruções diferentes conforme os valores do programa.', concept: '`if` testa uma condição. `else` executa quando ela não é verdadeira. Em Python, a indentação marca cada bloco.', exampleTitle: 'Verificando a idade', example: ['idade = 18', 'if idade >= 18:', '    print("Maior de idade")'], code: 'idade = 18\nif idade >= 18:\n    print("Maior de idade")\nelse:\n    print("Menor de idade")', tip: 'Depois dos dois-pontos, indente as instruções que pertencem ao bloco.', question: 'O que a indentação indica em um bloco `if`?', options: ['Quais linhas pertencem ao bloco', 'O nome do arquivo', 'Que o programa terminou'], answer: 0, hint: 'O espaço no início das linhas organiza o bloco de instruções.', correct: 'Isso! A indentação mostra quais linhas são executadas dentro do `if`.', retry: 'A indentação define o conteúdo de cada bloco.' },
-  { title: 'Repetições e funções', shortTitle: 'Loops e funções', intro: 'Loops repetem instruções. Funções agrupam passos que podem ser chamados pelo nome.', concept: '`for` percorre itens de uma sequência. `def` inicia uma função em Python.', exampleTitle: 'Criando uma saudação', example: ['def saudar(nome):', '    print("Olá,", nome)', 'saudar("Bia")'], code: 'def saudar(nome):\n    print("Olá,", nome)\n\nsaudar("Bia")', tip: 'Funções ajudam a evitar repetir o mesmo código em vários lugares.', question: 'Qual palavra inicia uma definição de função em Python?', options: ['def', 'func', 'make'], answer: 0, hint: 'É uma palavra curta que aparece antes do nome da função.', correct: 'Correto! `def` inicia uma função em Python.', retry: 'Use `def` para definir uma função.' },
-]
-
-const logicMoreLessons: Lesson[] = [
-  { title: 'Condições compostas', shortTitle: 'Combinar condições', intro: 'Às vezes, uma decisão depende de mais de uma pergunta. Operadores lógicos ajudam a combinar essas condições.', concept: '`E` exige que as duas condições sejam verdadeiras. `OU` aceita que pelo menos uma seja verdadeira.', exampleTitle: 'Acesso a uma atividade', example: ['Tem conta? E está conectado?', 'Use E quando as duas condições precisam valer', 'Use OU quando uma alternativa já basta'], code: null, tip: 'Leia cada condição como uma pergunta independente antes de combiná-las.', question: 'Para entrar, a pessoa precisa ter conta e estar conectada. Qual operador representa isso?', options: ['E', 'OU', 'NÃO'], answer: 0, hint: 'As duas condições precisam ser verdadeiras ao mesmo tempo.', correct: 'Isso! O operador E exige que as duas condições sejam verdadeiras.', retry: 'Como as duas condições são obrigatórias, combine-as com E.' },
-  { title: 'Listas e repetição', shortTitle: 'Repetir sobre dados', intro: 'Uma lista guarda vários valores. Um algoritmo pode percorrer esses valores para tratar cada um.', concept: 'A repetição transforma uma sequência de valores em uma sequência de ações, sem copiar o mesmo passo várias vezes.', exampleTitle: 'Somando três notas', example: ['notas = [8, 7, 10]', 'total = 0', 'Para cada nota, some ao total'], code: null, tip: 'Acompanhe o valor acumulado depois de cada repetição.', question: 'Para calcular o total de todos os itens de uma lista, o que o algoritmo deve fazer?', options: ['Percorrer os itens e somar cada valor', 'Somar só o primeiro item', 'Apagar a lista antes de ler'], answer: 0, hint: 'Cada item precisa contribuir uma vez para o total.', correct: 'Certo! Percorra a lista e acumule cada valor.', retry: 'Leia cada item e atualize o total a cada passo.' },
-  { title: 'Planejando uma solução', shortTitle: 'Pseudocódigo', intro: 'Antes de escrever código, você pode descrever a solução com passos claros e independentes de uma linguagem.', concept: 'Pseudocódigo ajuda a conferir entradas, decisões e resultados antes de escolher a sintaxe.', exampleTitle: 'Encontrando o maior número', example: ['Receba uma lista de números', 'Guarde o primeiro como maior', 'Compare os demais e atualize o maior'], code: null, tip: 'Teste o plano com uma lista pequena, incluindo valores repetidos e negativos.', question: 'Ao procurar o maior número, o que deve acontecer quando um valor é maior que o atual?', options: ['Atualizar o maior guardado', 'Parar sem conferir os outros', 'Apagar o valor atual'], answer: 0, hint: 'O algoritmo precisa guardar o maior valor encontrado até aquele momento.', correct: 'Isso! Atualize o maior sempre que encontrar um valor superior.', retry: 'Compare cada valor com o maior atual e atualize quando necessário.' },
-  { title: 'Eficiência de algoritmos', shortTitle: 'Pensar em eficiência', intro: 'Duas soluções podem chegar ao mesmo resultado, mas usar quantidades diferentes de trabalho e memória.', concept: 'Uma primeira análise observa como o número de passos cresce quando a entrada aumenta. Evitar repetições desnecessárias costuma ajudar.', exampleTitle: 'Procurando um nome', example: ['Lista pequena: conferir item por item é simples', 'Lista ordenada: descartar metade a cada etapa pode ser mais rápido', 'Escolha a estratégia conforme os dados disponíveis'], code: null, tip: 'Primeiro garanta que a solução está correta; depois procure o que pode ser simplificado.', question: 'Se uma lista está ordenada, qual estratégia pode reduzir as comparações?', options: ['Descartar metade da busca a cada etapa', 'Reiniciar do começo após cada item', 'Duplicar todos os elementos'], answer: 0, hint: 'Uma busca binária aproveita a ordenação para eliminar metade das opções.', correct: 'Boa! Em uma lista ordenada, a busca binária reduz bastante a área de procura.', retry: 'A ordenação permite descartar metade da lista em cada comparação.' },
-  { title: 'Quebrando problemas em partes', shortTitle: 'Decomposição', intro: 'Um problema grande fica mais fácil quando você o divide em tarefas menores, com entradas e resultados que possam ser explicados.', concept: 'Decompor é separar responsabilidades. Abstrair é esconder detalhes que não importam para a tarefa atual. Juntas, essas ideias ajudam a planejar, implementar e revisar uma solução sem perder o objetivo.', exampleTitle: 'Planejando uma lista de tarefas', example: ['Adicionar uma tarefa e validar o texto.', 'Marcar uma tarefa como concluída.', 'Filtrar tarefas por estado.', 'Exibir um resumo da quantidade pendente.'], code: null, tip: 'Se uma etapa ficou difícil de explicar em uma frase, tente dividi-la novamente.', question: 'Qual benefício vem de dividir uma tarefa grande em funções menores?', options: ['Cada parte pode ter uma responsabilidade mais clara e ser verificada separadamente', 'O programa deixa de precisar de dados', 'Todas as partes passam a executar ao mesmo tempo'], answer: 0, hint: 'Pense em como localizar um erro quando cada etapa tem um propósito definido.', correct: 'Isso! Partes menores facilitam entendimento, teste e mudança.', retry: 'Dividir responsabilidades ajuda a entender e conferir cada etapa.', sources: [{ label: 'Harvard CS50: decomposição, abstração e algoritmos', href: 'https://cs50.harvard.edu/x/weeks/0/' }] },
-  { title: 'Busca e escolha de estratégias', shortTitle: 'Busca e estratégias', intro: 'Algoritmos são sequências finitas de passos para transformar uma entrada em uma resposta. A busca linear examina cada item; a busca binária aproveita uma lista ordenada para reduzir o trecho a cada comparação.', concept: 'A busca binária costuma precisar de menos comparações em listas grandes, mas exige que os dados estejam ordenados. A escolha de um algoritmo depende de requisitos, tamanho dos dados e custo de preparar a entrada.', exampleTitle: 'Encontrando um número', example: ['Lista: [3, 8, 12, 19, 24]', 'Busca linear testa os elementos em sequência.', 'Busca binária olha o meio e descarta metade da lista ordenada.', 'Se a lista mudar muito, ordenar pode custar mais do que buscar.'], code: null, tip: 'Uma estratégia rápida só é útil se suas condições forem verdadeiras; busca binária precisa de dados ordenados.', question: 'Qual condição é necessária para a busca binária funcionar corretamente?', options: ['A lista estar ordenada', 'Todos os valores serem iguais', 'A lista ter exatamente dez itens'], answer: 0, hint: 'O algoritmo descarta a metade que, pela ordem, não pode conter o valor.', correct: 'Correto! Sem ordenação, descartar metade pode eliminar a resposta.', retry: 'A busca binária depende de uma ordem conhecida nos dados.', sources: [{ label: 'Harvard CS50: algoritmos e busca', href: 'https://cs50.harvard.edu/x/' }] },
-  { title: 'Testes, casos limite e depuração', shortTitle: 'Testar e depurar', intro: 'Um programa precisa funcionar em exemplos comuns e também se comportar bem em situações inesperadas. Testes verificam resultados; depuração ajuda a encontrar a causa de um comportamento errado.', concept: 'Pense em entradas vazias, valores mínimos e máximos, repetidos e inválidos. Escreva o resultado esperado antes de executar a solução. Um erro deve ser reproduzível e investigado passo a passo, em vez de corrigido por tentativa aleatória.', exampleTitle: 'Testando uma função que calcula média', example: ['Caso comum: [6, 8] deve produzir 7.', 'Um único valor: [5] deve produzir 5.', 'Lista vazia: decidir se retorna uma mensagem ou rejeita a entrada.', 'Valor inválido: informar o problema sem ocultá-lo.'], code: null, tip: 'Teste o menor caso que revela o erro; ele costuma tornar a causa mais fácil de enxergar.', question: 'Por que testar uma lista vazia?', options: ['Porque situações de limite podem revelar erros que exemplos comuns não mostram', 'Porque toda função deve retornar zero', 'Porque testes substituem a definição do problema'], answer: 0, hint: 'Considere o que acontece ao dividir por zero ou acessar um primeiro item que não existe.', correct: 'Boa! Casos limite verificam se as regras também funcionam nas bordas.', retry: 'Teste entradas de borda para descobrir pressupostos escondidos no algoritmo.', sources: [{ label: 'Harvard CS50: correção, projeto e estilo', href: 'https://cs50.harvard.edu/x/' }] },
-  { title: 'Projeto final: planejando uma solução', shortTitle: 'Projeto de lógica', intro: 'Finalize a trilha transformando um problema cotidiano em um plano que possa ser implementado em qualquer linguagem. Escolha uma necessidade pequena, descreva quem usa a solução e defina como saber se ela funciona.', concept: 'Um bom plano especifica entrada, transformação, saída e casos de teste. Depois, divida o algoritmo em passos ou funções. A qualidade não depende de escrever muitos comandos: depende de resolver o problema com clareza e conferir o resultado.', exampleTitle: 'Projeto: organizador de estudos', example: ['Entrada: tarefas, prazos e duração estimada.', 'Processamento: validar dados e ordenar por prazo.', 'Saída: lista priorizada, com possibilidade de ajuste.', 'Testes: prazo vencido, tarefa sem prazo, lista vazia e tarefas empatadas.'], code: null, tip: 'Antes de escolher a linguagem ou a tecnologia, escreva o que a solução precisa fazer.', question: 'Qual é a melhor primeira etapa para construir o projeto?', options: ['Definir o problema, as entradas, as saídas e como avaliar o resultado', 'Escolher uma linguagem da moda sem conhecer a tarefa', 'Começar copiando um algoritmo sem testar'], answer: 0, hint: 'O projeto deve partir de uma necessidade e de critérios verificáveis.', correct: 'Perfeito! Um problema bem definido orienta o algoritmo e os testes.', retry: 'Comece definindo o objetivo e como verificar se a solução atende a ele.', sources: [{ label: 'Harvard CS50: curso e projeto final', href: 'https://cs50.harvard.edu/x/' }] },
-]
-
-const javascriptMoreLessons: Lesson[] = [
-  { title: 'Arrays e coleções', shortTitle: 'Arrays', intro: 'Arrays agrupam valores em uma lista que pode ser consultada e transformada.', concept: 'O índice começa em zero. Métodos como `map()` criam uma nova lista a partir dos itens existentes.', exampleTitle: 'Transformando preços', example: ['const precos = [10, 20, 30]', 'const comDesconto = precos.map(preco => preco * 0.9)', 'Cada item recebe o mesmo cálculo'], code: 'const precos = [10, 20, 30]\nconst comDesconto = precos.map(preco => preco * 0.9)', tip: 'Prefira criar uma nova lista quando não precisa alterar a original.', question: 'Qual é o primeiro índice de um array JavaScript?', options: ['0', '1', '-1'], answer: 0, hint: 'Em JavaScript, a contagem de posições começa no zero.', correct: 'Certo! O primeiro elemento fica no índice 0.', retry: 'Arrays JavaScript começam no índice 0.' },
-  { title: 'Interagindo com a página', shortTitle: 'Eventos e DOM', intro: 'O navegador representa a página como elementos que JavaScript pode encontrar e atualizar.', concept: 'O DOM é a estrutura da página. Eventos, como um clique, permitem responder às ações da pessoa.', exampleTitle: 'Reagindo a um clique', example: ['Encontre um botão pelo seletor', 'Escute o evento click', 'Atualize o texto da página'], code: 'const botao = document.querySelector("button")\nbotao.addEventListener("click", () => {\n  console.log("Clicou!")\n})', tip: 'Confirme que o elemento existe antes de tentar alterar o DOM.', question: 'Qual método registra uma função para responder a um clique?', options: ['addEventListener', 'queryAllClicks', 'onConsole'], answer: 0, hint: 'O nome do método contém “listener”, que escuta eventos.', correct: 'Isso! `addEventListener` associa uma função ao evento.', retry: 'Use `addEventListener` para ouvir o clique.' },
-  { title: 'Trabalhando com respostas assíncronas', shortTitle: 'Promessas e async', intro: 'Algumas tarefas, como buscar dados pela internet, demoram e terminam depois que outras instruções já rodaram.', concept: '`fetch()` retorna uma Promise. `async` e `await` ajudam a escrever o fluxo assíncrono com clareza.', exampleTitle: 'Buscando dados', example: ['Aguarde a resposta com await', 'Converta o corpo para JSON', 'Trate possíveis erros'], code: 'async function carregar() {\n  const resposta = await fetch("/api/dados")\n  const dados = await resposta.json()\n  return dados\n}', tip: 'Uma chamada de rede pode falhar; inclua tratamento de erro no código real.', question: 'O que `await` faz dentro de uma função `async`?', options: ['Aguarda a Promise e obtém seu resultado', 'Transforma o valor em HTML', 'Repete a função para sempre'], answer: 0, hint: 'Pense em uma pausa naquele fluxo até a Promise terminar.', correct: 'Perfeito! `await` aguarda o resultado da Promise.', retry: '`await` espera uma Promise ser resolvida ou rejeitada.' },
-  { title: 'Organizando e verificando o código', shortTitle: 'Módulos e testes', intro: 'Projetos maiores ficam mais fáceis de manter quando o código é dividido em módulos pequenos e testáveis.', concept: 'Módulos exportam valores para outras partes do projeto. Testes automatizados conferem se funções continuam produzindo os resultados esperados.', exampleTitle: 'Exportando uma função', example: ['Exporte uma função de um arquivo', 'Importe-a onde for necessária', 'Teste entradas comuns e limites'], code: 'export function dobrar(valor) {\n  return valor * 2\n}\n\nimport { dobrar } from "./matematica.js"', tip: 'Testes pequenos ajudam a localizar erros perto da função que os causou.', question: 'Qual é um benefício de separar código em módulos?', options: ['Reutilizar e organizar responsabilidades', 'Impedir qualquer teste', 'Deixar todas as variáveis globais'], answer: 0, hint: 'Módulos ajudam a dividir o projeto em partes com responsabilidades claras.', correct: 'Certo! Módulos tornam partes do projeto reutilizáveis e organizadas.', retry: 'A separação por módulos ajuda na organização e reutilização.' },
-  { title: 'Objetos e JSON', shortTitle: 'Objetos e JSON', intro: 'Objetos agrupam valores relacionados em propriedades nomeadas. JSON é um formato textual muito usado para trocar dados entre aplicações; parece com objetos JavaScript, mas é um formato com regras próprias.', concept: 'Acesse propriedades com ponto ou colchetes, e use `JSON.stringify()` e `JSON.parse()` para converter entre objetos e texto JSON. Dados recebidos de outra aplicação ainda precisam ser validados antes do uso.', exampleTitle: 'Representando um livro', example: ['const livro = { titulo: "O sol", paginas: 120 }', 'const texto = JSON.stringify(livro)', 'const copia = JSON.parse(texto)', 'A propriedade pode ser lida com copia.titulo'], code: 'const livro = { titulo: "O sol", paginas: 120 }\nconst texto = JSON.stringify(livro)\nconst copia = JSON.parse(texto)\nconsole.log(copia.titulo)', tip: 'JSON aceita strings, números, booleanos, arrays, objetos e null; não aceita funções nem undefined.', question: 'Qual método converte um objeto JavaScript em texto JSON?', options: ['JSON.stringify()', 'JSON.parse()', 'Object.print()'], answer: 0, hint: '`stringify` transforma algo em uma string.', correct: 'Isso! `JSON.stringify()` serializa o valor em texto JSON.', retry: '`JSON.stringify()` converte o objeto em texto; `JSON.parse()` faz o caminho inverso.', sources: [{ label: 'MDN: trabalhando com JSON', href: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON' }] },
-  { title: 'Consumindo APIs com segurança', shortTitle: 'APIs e respostas', intro: 'Uma API permite que programas troquem dados. No navegador, `fetch()` faz uma requisição, mas receber uma resposta HTTP não significa automaticamente que ela foi bem-sucedida.', concept: 'Confira `response.ok` ou o status, converta o corpo no formato esperado e trate falhas de rede e de dados. Mostre estados de carregamento, sucesso e erro para que a pessoa entenda o que está acontecendo.', exampleTitle: 'Fluxo de uma requisição', example: ['Faça a requisição com fetch(url).', 'Confira se response.ok é verdadeiro.', 'Leia o JSON com response.json().', 'Trate erros e permita tentar novamente.'], code: 'async function carregarDados(url) {\n  const resposta = await fetch(url)\n  if (!resposta.ok) throw new Error("Falha na requisição")\n  return resposta.json()\n}', tip: 'Não exponha chaves secretas no código do navegador: qualquer pessoa pode inspecionar os arquivos enviados.', question: 'Por que verificar `response.ok` depois de `fetch()`?', options: ['Porque erros HTTP ainda podem resultar em uma resposta recebida', 'Porque fetch sempre transforma a resposta em HTML', 'Porque response.ok armazena a senha do usuário'], answer: 0, hint: 'A Promise pode ser resolvida mesmo quando o servidor responde com um status de erro.', correct: 'Certo! Verifique o status HTTP e trate respostas malsucedidas explicitamente.', retry: 'Uma resposta HTTP 404 ou 500 não rejeita automaticamente a Promise de fetch.', sources: [{ label: 'MDN: usando Fetch', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch' }, { label: 'MDN: erros e promessas', href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises' }] },
-  { title: 'Formulários, validação e experiência', shortTitle: 'Formulários e validação', intro: 'Formulários coletam dados e eventos permitem que a página responda às ações da pessoa. Validar significa conferir se a entrada atende às regras necessárias antes de usá-la.', concept: 'Validação no navegador melhora a experiência, mas não substitui validação no servidor quando os dados são enviados a um serviço. Explique o erro perto do campo e preserve o que a pessoa já digitou.', exampleTitle: 'Validando uma tarefa', example: ['Remova espaços no começo e no fim.', 'Recuse uma tarefa vazia.', 'Mostre uma mensagem específica.', 'Só então adicione o item à lista.'], code: 'function validarTarefa(texto) {\n  const tarefa = texto.trim()\n  if (tarefa.length === 0) return "Escreva uma tarefa"\n  return null\n}', tip: 'Validação é uma ajuda, não punição: mensagens claras dizem como corrigir o problema.', question: 'Por que um servidor ainda precisa validar dados recebidos do navegador?', options: ['Porque dados enviados pelo cliente podem ser alterados ou falsificados', 'Porque o navegador sempre bloqueia entradas inválidas', 'Porque JavaScript não pode ler texto de formulário'], answer: 0, hint: 'O servidor não pode assumir que o cliente sempre executou as validações da interface.', correct: 'Exato! O servidor precisa validar de forma independente os dados recebidos.', retry: 'A validação no navegador pode ser contornada; o servidor deve conferir os dados novamente.', sources: [{ label: 'MDN: validação de formulários', href: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation' }] },
-  { title: 'Projeto final: uma lista interativa', shortTitle: 'Projeto JavaScript', intro: 'Combine variáveis, funções, arrays, objetos e eventos para planejar uma pequena lista de tarefas. O projeto pode começar sem servidor: primeiro faça a interface funcionar e depois pense em persistência.', concept: 'Separe o estado da interface das ações. Defina como adicionar, concluir e remover itens; trate entradas inválidas; teste a lista vazia e várias tarefas. Se guardar dados no navegador, lembre-se de que qualquer pessoa com acesso ao dispositivo pode inspecioná-los.', exampleTitle: 'Partes do projeto', example: ['Estado: array de tarefas com id, texto e concluída.', 'Ações: adicionar, alternar conclusão e remover.', 'Interface: renderizar a lista e responder aos cliques.', 'Verificação: campo vazio, tarefa longa e lista sem itens.'], code: null, tip: 'Construa uma ação de cada vez e teste antes de adicionar a próxima.', question: 'Qual divisão deixa a lista mais fácil de manter?', options: ['Separar dados das tarefas, ações e atualização da interface', 'Colocar toda a lógica em uma única função global', 'Guardar qualquer texto sem validar'], answer: 0, hint: 'Pequenas responsabilidades tornam mais simples localizar e corrigir problemas.', correct: 'Boa! Separar estado, ações e interface ajuda a organizar a aplicação.', retry: 'Divida o projeto em partes claras e teste cada comportamento.', sources: [{ label: 'MDN: fundamentos de JavaScript', href: 'https://developer.mozilla.org/en-US/curriculum/core/javascript-fundamentals/' }, { label: 'MDN: eventos no navegador', href: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events' }] },
-]
-
-const databaseMoreLessons: Lesson[] = [
-  { title: 'Filtros e agrupamentos', shortTitle: 'Agregações', intro: 'Consultas podem filtrar registros e resumir vários valores em um resultado menor.', concept: '`GROUP BY` reúne registros por um campo. Funções como `COUNT` e `AVG` calculam resumos.', exampleTitle: 'Contando livros por editora', example: ['FROM livros', 'Agrupe pelo campo editora_id', 'Conte quantos livros há em cada grupo'], code: 'SELECT editora_id, COUNT(*)\nFROM livros\nGROUP BY editora_id;', tip: 'Os campos selecionados precisam combinar com o agrupamento ou com uma função de agregação.', question: 'Qual função conta registros em uma consulta SQL?', options: ['COUNT', 'PAINT', 'ORDER'], answer: 0, hint: 'O nome em inglês significa “contar”.', correct: 'Isso! `COUNT` calcula a quantidade de registros.', retry: 'Use `COUNT` para contar linhas ou valores.' },
-  { title: 'Modelando relações', shortTitle: 'Modelagem de dados', intro: 'Uma boa estrutura representa entidades e relações sem repetir os mesmos dados em muitos lugares.', concept: 'Separe conceitos diferentes em tabelas relacionadas. Restrições e chaves ajudam a manter os vínculos válidos.', exampleTitle: 'Pedidos e itens', example: ['Uma tabela pedidos guarda o pedido', 'Uma tabela itens guarda produtos e quantidades', 'Cada item aponta para seu pedido'], code: null, tip: 'Pergunte quais dados mudam juntos e quais entidades existem no problema.', question: 'Por que separar itens de pedido em outra tabela?', options: ['Um pedido pode ter vários itens sem repetir os dados do pedido', 'Para impedir que um pedido tenha produtos', 'Para guardar todos os dados em uma única célula'], answer: 0, hint: 'Considere que um pedido pode conter vários produtos.', correct: 'Certo! Uma relação um-para-muitos representa os itens sem duplicar o pedido inteiro.', retry: 'Separar itens facilita representar vários produtos ligados ao mesmo pedido.' },
-  { title: 'Integridade e transações', shortTitle: 'Restrições e transações', intro: 'O banco pode proteger os dados com regras e garantir que operações relacionadas terminem juntas.', concept: 'Restrições como `NOT NULL` e `UNIQUE` rejeitam valores inválidos. Transações agrupam operações com commit ou rollback.', exampleTitle: 'Transferindo um valor', example: ['Debite uma conta', 'Credite a outra', 'Confirme tudo junto ou desfaça tudo'], code: 'BEGIN;\nUPDATE contas SET saldo = saldo - 10 WHERE id = 1;\nUPDATE contas SET saldo = saldo + 10 WHERE id = 2;\nCOMMIT;', tip: 'Transações evitam que apenas metade de uma operação crítica seja aplicada.', question: 'O que uma transação permite fazer se uma etapa falhar?', options: ['Desfazer as alterações do grupo', 'Manter apenas metade da operação', 'Apagar o esquema do banco'], answer: 0, hint: 'A palavra rollback representa voltar atrás nas mudanças não confirmadas.', correct: 'Isso! Um rollback desfaz alterações da transação ainda não confirmada.', retry: 'Use rollback para reverter as mudanças feitas dentro da transação.' },
-  { title: 'Índices e consultas eficientes', shortTitle: 'Índices e desempenho', intro: 'Índices ajudam o banco a encontrar linhas sem percorrer a tabela inteira, mas também ocupam espaço e têm custo de atualização.', concept: 'Crie índices para consultas frequentes e confira o plano de execução para entender como o banco busca os dados.', exampleTitle: 'Acelerando uma busca', example: ['Uma consulta filtra frequentemente por email', 'Um índice pode acelerar essa busca', 'Mudanças na tabela também atualizam o índice'], code: 'CREATE INDEX idx_usuarios_email\nON usuarios (email);', tip: 'Não crie índices indiscriminadamente; escolha com base nas consultas reais.', question: 'Qual é um custo de manter um índice?', options: ['Usa espaço e pode deixar gravações mais lentas', 'Apaga os registros consultados', 'Substitui a necessidade de tabelas'], answer: 0, hint: 'Pense no trabalho adicional do banco quando uma linha é inserida ou alterada.', correct: 'Exato! Índices aceleram algumas leituras, mas usam espaço e exigem manutenção.', retry: 'Cada alteração precisa manter o índice atualizado, gerando custo.' },
-  { title: 'Restrições e qualidade dos dados', shortTitle: 'Restrições e integridade', intro: 'O banco deve ajudar a impedir estados inválidos, mesmo quando uma aplicação envia dados incorretos. Restrições registram regras importantes junto da estrutura.', concept: '`NOT NULL` exige um valor, `UNIQUE` impede duplicatas, `CHECK` valida uma condição e chaves estrangeiras preservam relações. Escolha tipos e regras que representem o domínio; não confie apenas na validação da interface.', exampleTitle: 'Tabela de inscrições', example: ['email TEXT NOT NULL UNIQUE', 'idade INTEGER CHECK (idade >= 0)', 'curso_id referencia um curso existente', 'A própria base recusa dados que violem as regras'], code: 'CREATE TABLE inscricoes (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  idade INTEGER CHECK (idade >= 0)\n);', tip: 'Uma restrição protege os dados de todos os caminhos de escrita, não só de uma tela.', question: 'O que uma restrição `UNIQUE` garante?', options: ['Que o valor não se repita na coluna ou conjunto de colunas definido', 'Que o campo fique sempre vazio', 'Que as linhas sejam automaticamente ordenadas'], answer: 0, hint: 'Pense em uma regra para e-mails de conta que não podem ser duplicados.', correct: 'Isso! `UNIQUE` impede valores duplicados na chave definida.', retry: '`UNIQUE` exige que os valores da coluna ou combinação de colunas não se repitam.', sources: [{ label: 'PostgreSQL: restrições de tabela', href: 'https://www.postgresql.org/docs/current/ddl-constraints.html' }] },
-  { title: 'Consultas seguras e injeção SQL', shortTitle: 'Segurança nas consultas', intro: 'Uma aplicação costuma combinar comandos SQL com valores digitados por pessoas. Colar esse texto diretamente dentro do comando pode permitir que a entrada altere a consulta.', concept: 'Consultas parametrizadas enviam o comando e os valores separadamente, permitindo ao driver tratar cada dado como valor. Evite montar SQL com concatenação de entrada, aplique permissões mínimas e nunca confie apenas em filtros visuais.', exampleTitle: 'Buscar usuário por e-mail', example: ['Perigoso: concatenar o texto recebido ao SQL.', 'Mais seguro: SELECT id FROM usuarios WHERE email = ?', 'Enviar o e-mail como parâmetro separado.', 'O marcador varia conforme o driver usado.'], code: null, tip: 'Os exemplos de SQL são conceituais; use os placeholders próprios do driver da aplicação.', question: 'Como evitar que um valor digitado seja interpretado como parte do comando SQL?', options: ['Usar consultas parametrizadas', 'Concatenar o valor direto na string SQL', 'Remover espaços e assumir que isso resolve tudo'], answer: 0, hint: 'O banco ou driver deve receber a estrutura da consulta separada dos dados.', correct: 'Correto! Parâmetros mantêm os dados separados da estrutura SQL.', retry: 'Use placeholders e envie os valores em parâmetros, sem concatená-los ao comando.', sources: [{ label: 'OWASP: prevenção de injeção SQL', href: 'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html' }] },
-  { title: 'Evolução do esquema e registros confiáveis', shortTitle: 'Mudanças e auditoria', intro: 'Aplicações mudam: novas funcionalidades pedem novas tabelas, colunas e regras. Uma mudança no esquema deve ser planejada para não perder dados nem quebrar consultas existentes.', concept: 'Migrações registram mudanças do banco de forma reproduzível. Antes de alterar dados importantes, planeje cópia de segurança, verificação e um caminho de recuperação. Para operações críticas, registre quem fez a alteração e quando, respeitando privacidade e retenção necessária.', exampleTitle: 'Adicionando uma coluna com segurança', example: ['Faça uma cópia de segurança adequada ao ambiente.', 'Adicione a coluna como opcional ou com valor inicial seguro.', 'Atualize a aplicação para preencher o novo campo.', 'Verifique os registros antes de tornar a regra obrigatória.'], code: null, tip: 'Nunca teste migrações destrutivas direto em dados importantes; use um ambiente de desenvolvimento e uma cópia segura.', question: 'Para que serve uma migração versionada?', options: ['Registrar e repetir mudanças do esquema de forma controlada', 'Substituir qualquer cópia de segurança', 'Apagar automaticamente os dados antigos'], answer: 0, hint: 'Uma equipe precisa saber quais mudanças já foram aplicadas e em qual ordem.', correct: 'Isso! Migrações tornam a evolução do esquema rastreável e repetível.', retry: 'Migrações documentam alterações aplicadas ao banco ao longo do tempo.', sources: [{ label: 'PostgreSQL: tutorial e desenvolvimento de aplicações', href: 'https://www.postgresql.org/docs/current/tutorial.html' }] },
-  { title: 'Projeto final: banco de uma biblioteca', shortTitle: 'Projeto de banco', intro: 'Planeje a base de dados de uma pequena biblioteca. O objetivo é praticar modelagem, restrições, consultas, relacionamentos e cuidado com a integridade dos dados.', concept: 'Comece pelas entidades e regras do problema: livros, pessoas e empréstimos. Defina identificadores, relações e restrições; depois escreva consultas de leitura e operações de alteração. Teste registros ausentes, empréstimos duplicados e devoluções.', exampleTitle: 'Requisitos do projeto', example: ['Um livro tem identificador, título e ano.', 'Uma pessoa pode fazer vários empréstimos.', 'Um empréstimo liga uma pessoa a um livro e guarda datas.', 'Consulta: listar empréstimos em aberto com nome da pessoa e título do livro.'], code: 'SELECT pessoas.nome, livros.titulo, emprestimos.data_emprestimo\nFROM emprestimos\nJOIN pessoas ON pessoas.id = emprestimos.pessoa_id\nJOIN livros ON livros.id = emprestimos.livro_id\nWHERE emprestimos.data_devolucao IS NULL;', tip: 'Desenhe as tabelas e relações antes de escrever as consultas.', question: 'O que ajuda a garantir que um empréstimo sempre aponte para um livro existente?', options: ['Uma chave estrangeira para a tabela de livros', 'Um comentário no nome da coluna', 'Um índice sem relação definida'], answer: 0, hint: 'É uma regra mantida pelo próprio banco entre duas tabelas.', correct: 'Perfeito! A chave estrangeira mantém a relação válida.', retry: 'Use uma chave estrangeira para referenciar o livro correspondente.', sources: [{ label: 'PostgreSQL: tutorial SQL, joins e chaves estrangeiras', href: 'https://www.postgresql.org/docs/current/tutorial.html' }, { label: 'PostgreSQL: restrições', href: 'https://www.postgresql.org/docs/current/ddl-constraints.html' }] },
-]
-
-const pythonMoreLessons: Lesson[] = [
-  { title: 'Listas e dicionários', shortTitle: 'Coleções', intro: 'Coleções armazenam vários valores. Listas mantêm uma sequência; dicionários associam chaves a valores.', concept: 'Use uma lista para itens em ordem e um dicionário quando cada valor tiver um nome ou identificador.', exampleTitle: 'Guardando uma pessoa', example: ['notas = [8, 9, 7]', 'aluno = {"nome": "Bia", "ativa": True}', 'Acesse um campo pela chave'], code: 'notas = [8, 9, 7]\naluno = {"nome": "Bia", "ativa": True}\nprint(aluno["nome"])', tip: 'Escolha a coleção que representa melhor a forma como você consulta os dados.', question: 'Qual coleção associa uma chave a cada valor?', options: ['Dicionário', 'Lista', 'Número inteiro'], answer: 0, hint: 'Ela permite acessar um valor usando uma chave, como "nome".', correct: 'Isso! Dicionários associam chaves a valores.', retry: 'Use um dicionário para buscar valores por chave.' },
-  { title: 'Repetindo e criando funções', shortTitle: 'Loops e funções', intro: 'Loops processam vários itens. Funções nomeiam uma tarefa para que ela possa ser chamada novamente.', concept: '`for` percorre elementos. `def` define uma função, e `return` devolve um resultado.', exampleTitle: 'Somando uma lista', example: ['def somar(valores):', '    total = 0', '    for valor in valores: total += valor', '    return total'], code: 'def somar(valores):\n    total = 0\n    for valor in valores:\n        total += valor\n    return total', tip: 'Prefira funções pequenas que recebam dados e devolvam resultados previsíveis.', question: 'O que `return` faz em uma função?', options: ['Devolve um resultado para quem chamou', 'Repete o bloco automaticamente', 'Cria uma nova tabela'], answer: 0, hint: 'A função termina e entrega um valor de volta.', correct: 'Certo! `return` devolve o resultado ao código que chamou a função.', retry: '`return` envia o valor calculado para quem chamou a função.' },
-  { title: 'Arquivos e erros', shortTitle: 'Arquivos e exceções', intro: 'Programas podem ler e gravar arquivos. Exceções ajudam a responder a erros que ocorrem durante essas operações.', concept: '`with open(...)` fecha o arquivo automaticamente. `try` e `except` tratam situações esperadas, como um arquivo ausente.', exampleTitle: 'Lendo um arquivo de texto', example: ['Abra o arquivo em modo de leitura', 'Leia o conteúdo', 'Trate a possibilidade de o arquivo não existir'], code: 'try:\n    with open("notas.txt", encoding="utf-8") as arquivo:\n        texto = arquivo.read()\nexcept FileNotFoundError:\n    texto = "Arquivo não encontrado"', tip: 'Trate erros específicos e informe o que a pessoa pode fazer em seguida.', question: 'Qual bloco captura um erro em Python?', options: ['except', 'catchError', 'rescueAll'], answer: 0, hint: 'Ele aparece depois de `try` e define como lidar com a exceção.', correct: 'Isso! `except` trata uma exceção capturada.', retry: 'O bloco `except` define o que fazer quando ocorre um erro.' },
-  { title: 'Módulos e testes', shortTitle: 'Projeto e testes', intro: 'Separar o programa em arquivos menores facilita manutenção. Testes verificam se as funções continuam corretas.', concept: 'Módulos podem ser importados por outros arquivos. Testes unitários conferem resultados para entradas conhecidas.', exampleTitle: 'Testando uma função', example: ['Defina uma função pequena', 'Chame com um caso conhecido', 'Compare o resultado esperado'], code: 'def dobrar(valor):\n    return valor * 2\n\nassert dobrar(4) == 8', tip: 'Inclua casos normais e valores limite nos testes.', question: 'O que um teste automatizado ajuda a conferir?', options: ['Se o resultado continua correto para entradas conhecidas', 'A cor do teclado', 'A velocidade da internet'], answer: 0, hint: 'O teste compara o resultado do programa com o resultado esperado.', correct: 'Boa! Testes detectam quando uma mudança quebra um comportamento esperado.', retry: 'Um teste automatizado compara resultados esperados com os obtidos.' },
-  { title: 'Escolhendo coleções', shortTitle: 'Tuplas e conjuntos', intro: 'Python oferece coleções diferentes para necessidades diferentes. Além de listas e dicionários, tuplas representam grupos ordenados que geralmente não precisam mudar, e conjuntos guardam valores únicos.', concept: 'A escolha da estrutura comunica como os dados serão usados: lista para sequência mutável, tupla para grupo ordenado estável, conjunto para verificar presença ou remover duplicatas, dicionário para buscar por chave.', exampleTitle: 'Removendo participantes repetidos', example: ['participantes = ["Lia", "Bia", "Lia"]', 'unicos = set(participantes)', 'O conjunto guarda cada nome uma única vez', 'Use sorted(unicos) se precisar de uma ordem previsível'], code: 'participantes = ["Lia", "Bia", "Lia"]\nunicos = set(participantes)\nprint(len(unicos))', tip: 'Conjuntos não garantem ordem de apresentação; ordene explicitamente se a ordem importar.', question: 'Qual coleção é adequada para guardar itens únicos e testar pertencimento?', options: ['Conjunto (set)', 'Lista com duplicatas obrigatórias', 'String'], answer: 0, hint: 'O nome em inglês é `set`, e seus elementos não se repetem.', correct: 'Certo! Conjuntos guardam valores únicos e facilitam testes de pertencimento.', retry: 'Use um conjunto quando unicidade ou teste de pertencimento for importante.', sources: [{ label: 'Python: estruturas de dados', href: 'https://docs.python.org/3/tutorial/datastructures.html' }] },
-  { title: 'Compreensões e transformações', shortTitle: 'Compreensões', intro: 'Compreensões criam coleções a partir de uma sequência e podem incluir uma condição. Elas deixam transformações simples concisas, mas não devem esconder passos complexos.', concept: 'Uma compreensão de lista combina a expressão do novo item, a variável que percorre os valores e, opcionalmente, um filtro. Para fluxos grandes ou processamento sob demanda, geradores podem evitar construir toda a lista na memória.', exampleTitle: 'Selecionando notas aprovadas', example: ['notas = [5, 8, 6, 9]', 'aprovadas = [nota for nota in notas if nota >= 7]', 'Resultado: [8, 9]', 'Use um loop comum se a regra ficar difícil de ler'], code: 'notas = [5, 8, 6, 9]\naprovadas = [nota for nota in notas if nota >= 7]\nprint(aprovadas)', tip: 'Prefira legibilidade: uma compreensão curta costuma ser clara; muitas condições aninhadas são um sinal para simplificar.', question: 'O que a condição `if` faz em uma compreensão de lista?', options: ['Filtra quais elementos entram na nova lista', 'Encerra o Python', 'Transforma cada valor em texto automaticamente'], answer: 0, hint: 'Só os valores que satisfazem a condição são incluídos.', correct: 'Isso! O filtro decide quais elementos entram no resultado.', retry: 'A condição da compreensão funciona como um filtro dos elementos.', sources: [{ label: 'Python: compreensões de listas', href: 'https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions' }] },
-  { title: 'Lendo CSV e JSON', shortTitle: 'CSV e JSON', intro: 'Programas frequentemente leem e gravam dados em arquivos. CSV representa linhas e colunas em texto; JSON representa valores estruturados, como listas e dicionários.', concept: 'Use `csv` para trabalhar com campos CSV sem depender de separações manuais por vírgula — campos podem conter aspas ou vírgulas. Use `json` para converter estruturas compatíveis. Informe a codificação e trate arquivos ausentes ou inválidos.', exampleTitle: 'Lendo um CSV com nomes', example: ['Abra o arquivo com encoding="utf-8".', 'Use csv.DictReader para acessar colunas pelo nome.', 'Valide cada campo antes de calcular ou salvar.', 'Trate problemas de formato com uma mensagem útil.'], code: 'import csv\n\nwith open("alunos.csv", encoding="utf-8", newline="") as arquivo:\n    for linha in csv.DictReader(arquivo):\n        print(linha["nome"])', tip: 'Não faça `split(",")` para ler CSV: aspas e separadores dentro dos campos tornam essa divisão incorreta.', question: 'Por que usar o módulo `csv` em vez de dividir cada linha manualmente por vírgulas?', options: ['Porque o formato permite campos com aspas e vírgulas internas', 'Porque CSV só pode ser lido por esse módulo', 'Porque o módulo transforma todos os dados em números'], answer: 0, hint: 'Considere como representar um nome de empresa que contém uma vírgula.', correct: 'Exato! O módulo interpreta corretamente regras de citação e separadores do formato.', retry: 'Use o módulo padrão `csv` para respeitar as regras do formato.', sources: [{ label: 'Python: leitura e escrita de arquivos CSV', href: 'https://docs.python.org/3/library/csv.html' }, { label: 'Python: módulo JSON', href: 'https://docs.python.org/3/library/json.html' }] },
-  { title: 'Projeto final: analisador de tarefas', shortTitle: 'Projeto Python', intro: 'Construa o plano de um pequeno programa que lê tarefas de um arquivo, verifica os campos e mostra um resumo. O projeto reúne funções, coleções, arquivos, exceções e testes.', concept: 'Separe responsabilidades em funções: carregar dados, validar uma tarefa, calcular o resumo e exibir resultados. Teste o caso normal, arquivo vazio, arquivo inexistente e campos incorretos. Comece com a biblioteca padrão antes de instalar dependências.', exampleTitle: 'Estrutura sugerida', example: ['carregar_tarefas(caminho) lê o CSV e devolve dados.', 'validar_tarefa(tarefa) confere os campos necessários.', 'resumir(tarefas) conta tarefas concluídas e pendentes.', 'main() conecta as funções e apresenta mensagens claras.'], code: 'def contar_pendentes(tarefas):\n    return sum(1 for tarefa in tarefas if not tarefa["concluida"])\n\nassert contar_pendentes([\n    {"concluida": False}, {"concluida": True}\n]) == 1', tip: 'Ao criar um projeto com bibliotecas externas, use um ambiente virtual para isolar dependências.', question: 'Qual prática ajuda a testar a função de resumo sem depender de um arquivo real?', options: ['Passar uma lista pequena de dados preparados diretamente à função', 'Fazer a função ler um caminho fixo dentro do código', 'Desativar as verificações'], answer: 0, hint: 'Uma função fácil de testar recebe dados como entrada e devolve um resultado.', correct: 'Boa! Entradas pequenas controladas tornam o teste mais simples e reproduzível.', retry: 'Passe dados preparados à função para testar o resultado sem dependência externa.', sources: [{ label: 'Python: tutorial oficial', href: 'https://docs.python.org/3/tutorial/' }, { label: 'Python Packaging Authority: ambientes virtuais', href: 'https://packaging.python.org/en/latest/tutorials/installing-packages/' }] },
-]
-
-const aiLessons: Lesson[] = [
-  { title: 'IA, aprendizado de máquina e aprendizado profundo', shortTitle: 'O que é IA?', intro: 'Inteligência artificial é uma área ampla que cria sistemas capazes de executar tarefas que associamos a capacidades humanas, como reconhecer padrões, planejar ou compreender linguagem. Isso não significa que a máquina tenha consciência ou entenda o mundo como uma pessoa.', concept: 'Aprendizado de máquina (machine learning) é uma parte da IA: em vez de programar cada regra, mostramos exemplos para o sistema ajustar um modelo. Aprendizado profundo (deep learning) usa redes neurais com muitas camadas. IA generativa é uma família de sistemas que cria conteúdo, como texto, imagem, áudio ou código.', exampleTitle: 'Como os termos se relacionam', example: ['IA: área maior, que inclui sistemas baseados em regras e modelos que aprendem.', 'Aprendizado de máquina: modelos que identificam padrões em exemplos.', 'Aprendizado profundo: modelos com redes neurais de várias camadas.', 'IA generativa: modelos que produzem conteúdo a partir de padrões aprendidos.'], code: null, tip: 'Ao ouvir “IA”, pergunte qual tarefa o sistema executa e que tipo de técnica está por trás.', question: 'Qual afirmação descreve corretamente aprendizado de máquina?', options: ['É uma abordagem dentro da IA que aprende padrões a partir de dados', 'É sinônimo de consciência artificial', 'É qualquer programa que tenha uma tela'], answer: 0, hint: 'Pense na diferença entre uma regra escrita manualmente e um padrão aprendido de exemplos.', correct: 'Isso! Aprendizado de máquina é uma abordagem da IA que ajusta modelos usando dados.', retry: 'Aprendizado de máquina faz parte da IA e usa dados para ajustar modelos.', sources: [{ label: 'Stanford CS229: introdução a aprendizado de máquina', href: 'https://cs229.stanford.edu/materials.html-full' }, { label: 'Google: conceitos fundamentais de ML', href: 'https://developers.google.com/machine-learning/intro-to-ml' }] },
-  { title: 'Como uma máquina aprende com exemplos', shortTitle: 'Como a IA aprende', intro: 'Um modelo é uma representação matemática ajustada para transformar uma entrada em uma previsão. Durante o treinamento, o sistema compara previsões com exemplos e ajusta seus parâmetros para reduzir erros. O resultado depende da tarefa, dos dados e de como o modelo será usado.', concept: 'No aprendizado supervisionado, os exemplos incluem respostas corretas, chamadas rótulos. No não supervisionado, o sistema procura estrutura sem rótulos prontos. No aprendizado por reforço, um agente testa ações e recebe recompensas ou penalidades. Cada abordagem serve para problemas diferentes; nenhuma aprende automaticamente “qualquer coisa”.', exampleTitle: 'Três maneiras de aprender', example: ['Supervisionado: exemplos de mensagens já marcadas como spam ou não spam.', 'Não supervisionado: agrupar músicas parecidas sem receber categorias prontas.', 'Por reforço: um agente aprende a chegar ao objetivo recebendo recompensa por boas ações.'], code: null, tip: 'Antes de escolher uma técnica, defina quais exemplos, respostas ou sinais de recompensa existem.', question: 'Você tem fotos rotuladas como “gato” ou “cachorro” e quer classificar novas fotos. Qual abordagem combina melhor?', options: ['Aprendizado supervisionado', 'Aprendizado não supervisionado sem rótulos', 'Aprendizado por reforço sem ações ou recompensa'], answer: 0, hint: 'Os exemplos já trazem a resposta que o modelo deve aprender a prever.', correct: 'Certo! As imagens rotuladas são exemplos de treinamento supervisionado.', retry: 'Quando os dados têm rótulos com respostas corretas, o problema é supervisionado.', sources: [{ label: 'Stanford CS229: materiais sobre aprendizado supervisionado e não supervisionado', href: 'https://cs229.stanford.edu/materials.html-full' }, { label: 'Google: introdução ao aprendizado de máquina', href: 'https://developers.google.com/machine-learning/intro-to-ml' }] },
-  { title: 'Dados, treinamento e teste', shortTitle: 'Dados e treinamento', intro: 'Dados são exemplos usados para ensinar e avaliar um modelo. É preciso conferir se representam situações reais, se estão corretos e se não expõem informações privadas. Um conjunto grande não compensa dados ruins, repetidos ou enviesados.', concept: 'Uma divisão comum separa dados de treino, validação e teste. O modelo aprende com treino; validação ajuda a comparar escolhas; teste, mantido à parte, estima o desempenho em dados ainda não vistos. Se exemplos quase iguais vazarem entre conjuntos, a avaliação pode parecer ótima sem refletir o uso real.', exampleTitle: 'Montando uma avaliação justa', example: ['Reúna exemplos variados e revise rótulos incorretos.', 'Separe treino e teste antes de ajustar o modelo.', 'Evite que cópias ou informações do futuro apareçam nos dois conjuntos.', 'Avalie também grupos e situações que podem ser afetados de forma diferente.'], code: null, tip: 'Não use dados pessoais reais em atividades de aprendizagem. Prefira exemplos fictícios ou públicos com licença adequada.', question: 'Por que guardar um conjunto de teste separado?', options: ['Para estimar como o modelo funciona em exemplos que não usou para aprender', 'Para permitir que o modelo memorize as respostas do teste', 'Para substituir a revisão dos dados'], answer: 0, hint: 'Uma avaliação confiável deve usar exemplos que o modelo não viu durante o treinamento.', correct: 'Exato! O conjunto de teste ajuda a medir a generalização para dados novos.', retry: 'O conjunto de teste precisa ficar separado para avaliar exemplos não usados no aprendizado.', sources: [{ label: 'Google: qualidade e divisão de conjuntos de dados', href: 'https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets' }, { label: 'Google: características dos dados', href: 'https://developers.google.com/machine-learning/crash-course/overfitting/data-characteristics' }] },
-  { title: 'Previsões, erros e métricas', shortTitle: 'Como avaliar uma IA', intro: 'Uma previsão é uma resposta do modelo para uma entrada. Para saber se ela é útil, precisamos comparar resultados com critérios definidos para o problema. “Acertou muitas vezes” pode esconder erros importantes, especialmente quando uma classe aparece pouco ou um erro custa mais do que outro.', concept: 'Em classificação, precisão responde “das previsões positivas, quantas estavam certas?”; recall responde “dos positivos reais, quantos encontramos?”. Acurácia mede a proporção total de acertos. A métrica adequada depende dos custos de falsos positivos e falsos negativos. Para texto gerado, também precisamos avaliar relevância, fidelidade às fontes, clareza e segurança com exemplos variados.', exampleTitle: 'Filtro de mensagens indesejadas', example: ['Falso positivo: mensagem importante vai para spam.', 'Falso negativo: spam chega à caixa de entrada.', 'Se perder mensagens importantes for o maior risco, dê atenção ao recall e revise exemplos de erro.', 'Teste a qualidade em uma amostra que represente o uso real.'], code: null, tip: 'Defina o que significa “bom o suficiente” antes de testar; escolha métricas que reflitam o impacto dos erros.', question: 'Por que acurácia sozinha pode enganar?', options: ['Porque pode esconder erros em classes raras e não considera o custo de cada tipo de erro', 'Porque só mede a velocidade da internet', 'Porque significa que o modelo foi treinado sem dados'], answer: 0, hint: 'Imagine um detector que sempre escolhe a classe mais comum.', correct: 'Isso! Uma métrica geral pode ocultar falhas importantes; avalie o tipo e o custo dos erros.', retry: 'Acurácia não mostra sozinha quais erros ocorreram nem o impacto deles.', sources: [{ label: 'Google: acurácia, precisão e recall', href: 'https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall' }, { label: 'Stanford CS229: avaliação e métricas de classificação', href: 'https://cs229.stanford.edu/materials.html-full' }] },
-  { title: 'Redes neurais sem mistério', shortTitle: 'Redes neurais', intro: 'Redes neurais são modelos de aprendizado de máquina formados por operações organizadas em camadas. Elas podem aprender relações complexas em dados como imagens, sons e textos, mas precisam de exemplos, objetivos de treinamento e avaliação.', concept: 'Cada camada transforma os sinais recebidos usando parâmetros ajustáveis. Uma função de ativação permite representar relações não lineares. Durante o treinamento, o modelo mede uma perda (loss) e ajusta pesos para reduzi-la. “Neural” é uma inspiração histórica: a rede não é um cérebro em miniatura.', exampleTitle: 'Uma classificação de imagem, em alto nível', example: ['A entrada é uma imagem representada por números.', 'Camadas transformam esses números em características úteis.', 'A saída atribui probabilidades a categorias possíveis.', 'A avaliação compara a previsão com o rótulo correto.'], code: null, tip: 'Não é necessário memorizar fórmulas agora. Entenda entradas, parâmetros ajustados, saída e forma de medir o erro.', question: 'O que o treinamento de uma rede neural ajusta?', options: ['Parâmetros internos para reduzir erros em exemplos de treino', 'A verdade absoluta de qualquer resposta futura', 'A quantidade de pixels da tela'], answer: 0, hint: 'Pense nos números internos do modelo que mudam durante o aprendizado.', correct: 'Certo! O treinamento ajusta parâmetros para reduzir uma função de perda.', retry: 'O modelo ajusta seus parâmetros internos usando exemplos e uma medida de erro.', sources: [{ label: 'MIT: fundamentos de deep learning', href: 'https://learn.mit.edu/courses/p/program-v1%3AUAI%2BB2C.2' }, { label: 'Google: redes neurais', href: 'https://developers.google.com/machine-learning/crash-course/neural-networks' }] },
-  { title: 'Modelos de linguagem e tokens', shortTitle: 'Modelos de linguagem', intro: 'Um modelo de linguagem processa texto em unidades chamadas tokens, que podem ser palavras, partes de palavras ou sinais. Modelos grandes de linguagem (LLMs) aprendem padrões em grandes coleções de texto e podem gerar uma continuação provável para o contexto recebido.', concept: 'Um LLM não consulta automaticamente uma biblioteca de fatos verdadeiros a cada resposta. Ele calcula possíveis próximos tokens com base no contexto e no treinamento. A arquitetura Transformer usa mecanismos de atenção para relacionar partes da sequência. Isso permite resultados fluentes, mas não garante que sejam verdadeiros ou que o modelo compreenda como uma pessoa.', exampleTitle: 'Completando uma frase', example: ['Contexto: “Para ferver água, coloque a panela no…”', 'O modelo estima quais tokens podem vir a seguir.', 'A resposta depende do contexto, do treinamento e da configuração de geração.', 'Uma continuação plausível ainda pode estar errada.'], code: null, tip: 'Fluência é qualidade de linguagem, não prova de conhecimento ou consciência.', question: 'O que descreve melhor a geração de texto por um LLM?', options: ['Prever e produzir tokens condicionados ao contexto', 'Buscar sempre uma resposta verificada em uma enciclopédia', 'Entender cada palavra exatamente como um ser humano'], answer: 0, hint: 'A resposta é gerada token a token a partir de padrões aprendidos.', correct: 'Isso! A geração usa previsões de tokens condicionadas pelo contexto.', retry: 'LLMs geram sequências de tokens a partir de padrões e do contexto fornecido.', sources: [{ label: 'Artigo original: Attention Is All You Need', href: 'https://arxiv.org/abs/1706.03762' }, { label: 'Anthropic: terminologia de modelos de linguagem', href: 'https://www.anthropic.com/research/transformer-circuits' }] },
-  { title: 'Prompts claros e melhoria por testes', shortTitle: 'Criando bons prompts', intro: 'Um prompt é parte das instruções e do contexto enviados ao modelo. Um bom pedido deixa claro o objetivo, fornece informações relevantes, define limites e descreve o formato esperado. Não existe uma frase mágica que funcione para toda tarefa ou modelo.', concept: 'Trate o prompt como uma hipótese a testar. Escreva critérios de sucesso, experimente exemplos representativos, compare as respostas e ajuste uma coisa de cada vez. Exemplos de entrada e saída podem mostrar padrões melhor do que instruções vagas. Em sistemas reais, avaliar os resultados é mais confiável do que julgar o prompt por uma resposta isolada.', exampleTitle: 'Estrutura de um pedido útil', example: ['Tarefa: explique o ciclo da água.', 'Público: pessoa começando a estudar ciências.', 'Formato: 4 tópicos curtos e um exemplo.', 'Limite: se não souber um detalhe, diga que precisa verificar.', 'Teste: repita com perguntas simples, confusas e fora do escopo.'], code: null, tip: 'Não coloque dados pessoais, senhas ou informações confidenciais no prompt. O uso desses dados depende da ferramenta e de suas configurações.', question: 'Qual é uma boa forma de melhorar um prompt?', options: ['Definir sucesso, testar exemplos variados e revisar as saídas', 'Usar uma palavra secreta que sempre garante a resposta certa', 'Assumir que a primeira resposta representa a qualidade total'], answer: 0, hint: 'A documentação técnica recomenda critérios e testes empíricos, não apenas tentativa por intuição.', correct: 'Boa! Critérios e testes ajudam a identificar se a mudança realmente melhorou o resultado.', retry: 'Defina o resultado desejado e compare respostas em exemplos variados.', sources: [{ label: 'Anthropic: visão geral de engenharia de prompts', href: 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview' }, { label: 'OpenAI: boas práticas para avaliação', href: 'https://developers.openai.com/api/docs/guides/evaluation-best-practices' }] },
-  { title: 'IA generativa, erros e verificação', shortTitle: 'IA generativa e erros', intro: 'IA generativa cria texto, imagens, áudio ou outros conteúdos a partir de padrões aprendidos e instruções. Um modelo pode produzir uma resposta coerente e ainda inventar nomes, fontes, números ou explicações. O NIST chama esse risco de confabulação; “alucinação” também é um termo popular, mas pode sugerir uma característica humana que o sistema não tem.', concept: 'Verifique afirmações importantes em fontes independentes e originais. Abra as referências citadas, confira datas e contexto, procure contradições e diferencie fato de inferência. A revisão humana é especialmente importante em decisões sobre saúde, dinheiro, segurança, direitos ou oportunidades.', exampleTitle: 'Checando uma resposta com fontes', example: ['Peça uma explicação e identifique afirmações verificáveis.', 'Busque cada afirmação em fontes primárias confiáveis.', 'Confira se a fonte realmente sustenta o que foi dito.', 'Corrija ou descarte o trecho sem evidência suficiente.'], code: null, tip: 'Nunca use uma resposta gerada como única fonte em decisões importantes.', question: 'Uma resposta detalhada inclui citações. O que fazer antes de reutilizá-la?', options: ['Abrir as fontes e conferir se sustentam as afirmações', 'Confiar porque a resposta parece segura', 'Repetir as citações sem verificar se existem'], answer: 0, hint: 'Modelos também podem gerar referências falsas ou atribuir uma afirmação à fonte errada.', correct: 'Certo! A fonte precisa existir e apoiar diretamente a afirmação.', retry: 'Verifique cada citação na fonte original; uma referência pode ser inventada ou não apoiar o texto.', sources: [{ label: 'NIST: perfil de riscos da IA generativa', href: 'https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf' }, { label: 'OpenAI: boas práticas de avaliação', href: 'https://developers.openai.com/api/docs/guides/evaluation-best-practices' }] },
-  { title: 'RAG: respostas apoiadas em documentos', shortTitle: 'Busca com fontes (RAG)', intro: 'Geração aumentada por recuperação (RAG) combina uma busca por documentos relevantes com a geração de uma resposta. Ela é útil quando queremos que o sistema use uma coleção de materiais definida, como um manual ou uma página de perguntas frequentes.', concept: 'Em uma versão simples, o sistema divide documentos em trechos, transforma texto em representações numéricas (embeddings), busca trechos relacionados à pergunta e os inclui no contexto do modelo. O modelo então sintetiza uma resposta. RAG não treina novamente o modelo e não elimina erros: documentos desatualizados, buscas ruins e sínteses incorretas ainda podem causar problemas.', exampleTitle: 'Assistente que responde a partir de um manual', example: ['Recebe a pergunta da pessoa.', 'Busca trechos relevantes no manual autorizado.', 'Responde usando os trechos recuperados e indica as fontes.', 'Se não encontrar evidência suficiente, informa a limitação.'], code: null, tip: 'Uma boa experiência mostra de onde veio a resposta e admite quando a busca não encontrou evidência.', question: 'O que o RAG acrescenta ao processo de geração?', options: ['Busca contexto relevante em fontes externas para incluir na resposta', 'Garante que toda resposta seja correta sem avaliação', 'Substitui a necessidade de documentos atualizados'], answer: 0, hint: 'A palavra “recuperação” significa buscar material relevante antes de gerar.', correct: 'Exato! O RAG recupera trechos e os fornece ao modelo como contexto.', retry: 'O RAG busca informações relevantes e as inclui no contexto usado para gerar a resposta.', sources: [{ label: 'OpenAI: busca e recuperação semântica', href: 'https://developers.openai.com/api/docs/guides/retrieval' }, { label: 'OpenAI: prompts e contexto recuperado', href: 'https://developers.openai.com/api/docs/guides/prompt-engineering' }] },
-  { title: 'Agentes, ferramentas e limites de ação', shortTitle: 'Agentes de IA', intro: 'Um agente de IA é um sistema que usa um modelo para escolher etapas e, às vezes, chamar ferramentas, como pesquisar, consultar uma base ou executar uma ação. A autonomia aumenta a utilidade potencial, mas também aumenta o impacto de instruções ambíguas e erros.', concept: 'Um fluxo responsável limita o que cada ferramenta pode fazer, valida os argumentos, registra ações e pede aprovação humana antes de passos importantes ou irreversíveis. Um agente não deve receber mais acesso do que a tarefa exige. Conteúdo externo também pode incluir instruções maliciosas que tentam desviar o sistema.', exampleTitle: 'Agente que organiza tarefas', example: ['Pode ler uma lista de tarefas autorizada.', 'Pode sugerir prioridades e explicar os motivos.', 'Pede confirmação antes de enviar mensagens ou apagar dados.', 'Registra o que fez para permitir revisão.'], code: null, tip: 'Comece com sugestões sem ação automática. Adicione permissões só quando houver necessidade e controles claros.', question: 'Qual controle é adequado para um agente que pode enviar mensagens?', options: ['Pedir aprovação antes do envio e limitar os destinatários permitidos', 'Permitir que envie qualquer mensagem sem revisão', 'Dar acesso a todas as contas para evitar erros'], answer: 0, hint: 'Considere limitar o alcance e pedir confirmação para uma ação externa.', correct: 'Isso! Aprovação e permissões mínimas reduzem o impacto de uma ação incorreta.', retry: 'Ações externas precisam de limites claros e, conforme o risco, confirmação humana.', sources: [{ label: 'Anthropic: engenharia de contexto para agentes', href: 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents' }, { label: 'Anthropic: projetando ferramentas para agentes', href: 'https://www.anthropic.com/research/writing-tools-for-agents' }] },
-  { title: 'Viés, privacidade e direitos', shortTitle: 'Viés e privacidade', intro: 'Sistemas de IA podem reproduzir padrões desiguais presentes nos dados, excluir grupos pouco representados ou tratar pessoas de forma diferente. Também podem expor dados enviados, usar conteúdo protegido sem a autorização adequada ou facilitar a criação de informação enganosa.', concept: 'Uma avaliação responsável pergunta quem pode se beneficiar ou ser prejudicado, quais dados são coletados, quem tem acesso, como corrigir um resultado e quando a decisão deve ficar com uma pessoa. Transparência, minimização de dados, revisão humana e canais de contestação são medidas práticas; nenhuma delas resolve todos os riscos sozinha.', exampleTitle: 'Revisão de um sistema de recomendação de cursos', example: ['Teste recomendações com perfis diversos e fictícios.', 'Procure diferenças de acesso e estereótipos.', 'Explique por que a recomendação apareceu e permita contestá-la.', 'Colete apenas dados necessários e proteja os registros.'], code: null, tip: 'Não envie documentos pessoais ou dados de outras pessoas a ferramentas sem autorização e compreensão de como serão tratados.', question: 'Qual é uma etapa útil para identificar possíveis vieses?', options: ['Comparar resultados em grupos e casos diversos, investigando erros e impactos', 'Verificar apenas se a interface é bonita', 'Assumir que dados históricos são sempre neutros'], answer: 0, hint: 'Vieses podem aparecer como diferenças sistemáticas entre grupos ou contextos.', correct: 'Correto! Testar casos diversos e analisar impactos ajuda a revelar falhas que a média esconde.', retry: 'Avalie casos variados e observe quem recebe resultados piores ou é excluído.', sources: [{ label: 'UNESCO: orientação sobre IA generativa na educação', href: 'https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research' }, { label: 'NIST: perfil de riscos da IA generativa', href: 'https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf' }] },
-  { title: 'Projeto final: assistente de estudo com fontes', shortTitle: 'Projeto final', intro: 'Agora você vai planejar um pequeno assistente que responde dúvidas sobre um tema usando materiais públicos e confiáveis. O objetivo é praticar definição do problema, seleção de fontes, avaliação e limites de segurança — não conectar um modelo real ou coletar dados de estudantes.', concept: 'Um projeto de IA responsável começa com uma necessidade específica e critérios observáveis. Defina o que o sistema pode responder, quais fontes pode usar, como indicar evidências, o que fazer quando não souber e quais dados não deve receber. Teste casos normais, ambíguos, fora do escopo e adversariais antes de compartilhar.', exampleTitle: 'Plano de projeto em cinco passos', example: ['Escolha um tema pequeno e reúna 3 fontes públicas confiáveis.', 'Escreva 5 perguntas respondíveis e 2 que devem ser recusadas.', 'Defina critérios: evidência correta, resposta clara e admissão de incerteza.', 'Teste respostas e registre erros sem usar dados pessoais.', 'Explique limites, fontes e como alguém pode pedir revisão.'], code: null, tip: 'Um protótipo sem IA também pode ser valioso: primeiro valide se a necessidade e as fontes estão bem definidas.', question: 'Qual plano demonstra uma avaliação mais responsável?', options: ['Usar fontes confiáveis, testar perguntas dentro e fora do escopo e explicar limites', 'Publicar a primeira resposta sem verificar', 'Coletar dados pessoais para tornar o projeto mais realista'], answer: 0, hint: 'Combine fontes, critérios, casos de teste e limites explícitos.', correct: 'Muito bem! Um bom projeto define evidências, testa casos variados e deixa claros seus limites.', retry: 'Inclua fontes confiáveis, testes, privacidade e um modo de indicar incerteza.', sources: [{ label: 'NIST: estrutura para gestão de riscos de IA', href: 'https://www.nist.gov/itl/ai-risk-management-framework' }, { label: 'UNESCO: IA generativa na educação e pesquisa', href: 'https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research' }, { label: 'OpenAI: boas práticas de avaliação', href: 'https://developers.openai.com/api/docs/guides/evaluation-best-practices' }] },
-]
-
-const courses: Record<CourseId, { title: string; lessons: Lesson[]; sources: { label: string; href: string }[] }> = {
-  logic: { title: 'Lógica de programação', lessons: [...logicLessons, ...logicMoreLessons], sources: [{ label: 'Harvard CS50: introdução à ciência da computação', href: 'https://cs50.harvard.edu/x/' }, { label: 'Harvard CS50: pensamento computacional e algoritmos', href: 'https://cs50.harvard.edu/x/weeks/0/' }] },
-  javascript: { title: 'JavaScript', lessons: [...javascriptLessons, ...javascriptMoreLessons], sources: [{ label: 'MDN: fundamentos de JavaScript', href: 'https://developer.mozilla.org/en-US/curriculum/core/javascript-fundamentals/' }, { label: 'MDN: guia da linguagem JavaScript', href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide' }, { label: 'MDN: programação assíncrona', href: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS' }] },
-  database: { title: 'Banco de dados', lessons: [...databaseLessons, ...databaseMoreLessons], sources: [{ label: 'PostgreSQL: tutorial de SQL e bancos relacionais', href: 'https://www.postgresql.org/docs/current/tutorial.html' }, { label: 'PostgreSQL: linguagem SQL', href: 'https://www.postgresql.org/docs/current/tutorial-sql.html' }, { label: 'OWASP: prevenção de injeção SQL', href: 'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html' }] },
-  python: { title: 'Python', lessons: [...pythonLessons, ...pythonMoreLessons], sources: [{ label: 'Harvard CS50P: introdução à programação com Python', href: 'https://cs50.harvard.edu/python/' }, { label: 'Python: tutorial oficial', href: 'https://docs.python.org/3/tutorial/' }, { label: 'Python: estruturas de dados', href: 'https://docs.python.org/3/tutorial/datastructures.html' }, { label: 'Python Packaging Authority: ambientes e pacotes', href: 'https://packaging.python.org/en/latest/tutorials/installing-packages/' }] },
-  ai: { title: 'Inteligência Artificial', lessons: aiLessons, sources: [] },
-}
-
-type Screen = 'home' | 'topics' | 'learn' | 'lesson'
-type LevelId = 'beginner' | 'intermediate' | 'advanced'
-const levels: { id: LevelId; title: string; description: string; start: number; end: number }[] = [
-  { id: 'beginner', title: 'Iniciante', description: 'Primeiros conceitos e prática guiada.', start: 0, end: 4 },
-  { id: 'intermediate', title: 'Intermediário', description: 'Combine conceitos e resolva problemas maiores.', start: 4, end: 8 },
-  { id: 'advanced', title: 'Avançado', description: 'Aprofunde soluções e boas práticas.', start: 8, end: 12 },
-]
-const aiLevels: typeof levels = [
-  { id: 'beginner', title: 'Fundamentos da IA', description: 'Entenda conceitos, aprendizado de máquina, dados e avaliação.', start: 0, end: 4 },
-  { id: 'intermediate', title: 'IA generativa na prática', description: 'Explore redes neurais, modelos de linguagem, prompts e RAG.', start: 4, end: 8 },
-  { id: 'advanced', title: 'Projeto e uso responsável', description: 'Conheça agentes, riscos e como planejar um projeto avaliável.', start: 8, end: 12 },
-]
-
-function getCourseId(value?: string): CourseId {
-  return value && value in courses ? value as CourseId : 'logic'
-}
-
-function getCourseLevels(courseId: CourseId) {
-  return courseId === 'ai' ? aiLevels : levels
-}
-
-function readProgress(courseId: CourseId) {
-  try {
-    const saved = localStorage.getItem(`codesocial-progress-${courseId}-v2`) ?? localStorage.getItem(`codesocial-progress-${courseId}-v1`) ?? (courseId === 'logic' ? localStorage.getItem('codesocial-progress-v1') : null)
-    if (saved) {
-      const parsed: unknown = JSON.parse(saved)
-      if (Array.isArray(parsed)) return parsed.filter((value): value is number => Number.isInteger(value) && value >= 0 && value < courses[courseId].lessons.length)
-    }
-    return courseId === 'logic' && localStorage.getItem('codesocial-lesson-1') === 'complete' ? [0] : []
-  } catch {
-    return []
+function Icon({ name }: { name: 'check' | 'chevron' | 'play' | 'copy' | 'arrow' }) {
+  const paths = {
+    check: <path d="m5 12 4 4L19 6" />,
+    chevron: <path d="m9 18 6-6-6-6" />,
+    play: <path d="m8 5 11 7-11 7V5Z" />,
+    copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
+    arrow: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
   }
-}
-
-type CodeLanguage = 'javascript' | 'python' | 'sql'
-
-const languageLabels: Record<CodeLanguage, { name: string; short: string; runtime: string }> = {
-  javascript: { name: 'JavaScript', short: 'JS', runtime: 'JavaScript · execução local' },
-  python: { name: 'Python', short: 'PY', runtime: 'Python · Pyodide no navegador' },
-  sql: { name: 'SQL', short: 'SQL', runtime: 'SQLite · banco de dados temporário' },
-}
-
-function CodePlayground({ initialCode, language }: { initialCode: string; language: CodeLanguage }) {
-  const [code, setCode] = useState(initialCode)
-  const [output, setOutput] = useState('')
-  const [running, setRunning] = useState(false)
-
-  function runCode() {
-    setOutput('')
-    setRunning(true)
-    const javascriptWorker = `
-      self.fetch = () => Promise.reject(new Error('Requisições de rede estão desativadas neste exercício.'));
-      self.importScripts = () => { throw new Error('Importações estão desativadas neste exercício.'); };
-      self.XMLHttpRequest = undefined; self.WebSocket = undefined; self.EventSource = undefined;
-      self.onmessage = ({ data }) => {
-        const lines = [];
-        const format = (value) => typeof value === 'string' ? value : JSON.stringify(value);
-        const consoleProxy = { log: (...args) => lines.push(args.map(format).join(' ')), info: (...args) => lines.push(args.map(format).join(' ')), warn: (...args) => lines.push('Aviso: ' + args.map(format).join(' ')), error: (...args) => lines.push('Erro: ' + args.map(format).join(' ')) };
-        try { new Function('console', data)(consoleProxy); postMessage({ lines }); }
-        catch (error) { postMessage({ lines, error: error.name + ': ' + error.message }); }
-      };
-    `
-    const pythonWorker = `
-      self.onmessage = async ({ data }) => {
-        try {
-          importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
-          const pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/' });
-          self.fetch = () => Promise.reject(new Error('Requisições de rede estão desativadas neste exercício.'));
-          self.XMLHttpRequest = undefined; self.WebSocket = undefined; self.EventSource = undefined; self.importScripts = () => { throw new Error('Importações estão desativadas neste exercício.'); };
-          const lines = [];
-          pyodide.setStdout({ batched: (line) => lines.push(line) });
-          pyodide.setStderr({ batched: (line) => lines.push('Erro: ' + line) });
-          await pyodide.runPythonAsync(data);
-          postMessage({ lines });
-        } catch (error) { postMessage({ lines: [], error: error.name + ': ' + error.message }); }
-      };
-    `
-    const sqlWorker = `
-      self.onmessage = async ({ data }) => {
-        try {
-          importScripts('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js');
-          const SQL = await initSqlJs({ locateFile: (file) => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + file });
-          const db = new SQL.Database();
-          db.run("CREATE TABLE livros (id INTEGER PRIMARY KEY, titulo TEXT, autor TEXT, editora_id INTEGER); CREATE TABLE editoras (id INTEGER PRIMARY KEY, nome TEXT); INSERT INTO livros (id, titulo, autor, editora_id) VALUES (1, 'O sol', 'Ana', 1), (2, 'Mar aberto', 'Bia', 2), (3, 'Novo título', 'Caio', 1); INSERT INTO editoras (id, nome) VALUES (1, 'Aurora'), (2, 'Horizonte');");
-          const results = db.exec(data);
-          const lines = results.flatMap((result) => [result.columns.join(' | '), ...result.values.map((row) => row.map((value) => value === null ? 'NULL' : String(value)).join(' | '))]);
-          postMessage({ lines: lines.length ? lines : ['Comando executado. Nenhuma linha retornada.'] });
-          db.close();
-        } catch (error) { postMessage({ lines: [], error: error.name + ': ' + error.message }); }
-      };
-    `
-    const workerSource = language === 'python' ? pythonWorker : language === 'sql' ? sqlWorker : javascriptWorker
-    const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
-    const worker = new Worker(url)
-    const timeout = window.setTimeout(() => {
-      worker.terminate()
-      URL.revokeObjectURL(url)
-      setOutput('A execução demorou demais e foi interrompida. Confira o código e tente novamente.')
-      setRunning(false)
-    }, language === 'javascript' ? 2000 : 30000)
-    worker.onmessage = ({ data }: MessageEvent<{ lines: string[]; error?: string }>) => {
-      window.clearTimeout(timeout)
-      worker.terminate()
-      URL.revokeObjectURL(url)
-      setOutput([...data.lines, ...(data.error ? [data.error] : [])].join('\n') || 'Código executado sem saída.')
-      setRunning(false)
-    }
-    worker.onerror = (event) => {
-      window.clearTimeout(timeout)
-      worker.terminate()
-      URL.revokeObjectURL(url)
-      setOutput(`Erro: ${event.message}`)
-      setRunning(false)
-    }
-    worker.postMessage(code)
-  }
-
-  const languageInfo = languageLabels[language]
-  return <div className="code-playground">
-    <div className="playground-heading"><div><span className="lesson-section-kicker">LABORATÓRIO DE CÓDIGO</span><strong>Escreva e execute {languageInfo.name}</strong></div><span className="playground-language">{languageInfo.short}</span></div>
-    <label className="playground-label" htmlFor="lesson-code-editor">Seu código · edite o exemplo e experimente</label>
-    <textarea id="lesson-code-editor" className="code-editor" value={code} onChange={(event) => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label={`Editor de código ${languageInfo.name}`} />
-    <div className="playground-actions"><button type="button" className="button button-primary" onClick={runCode} disabled={running}>{running ? 'Executando…' : '▶ Executar código'}</button><span>{languageInfo.runtime}</span></div>
-    <div className="playground-output" aria-live="polite"><span>SAÍDA</span><pre>{output || 'O resultado aparecerá aqui.'}</pre></div>
-  </div>
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>
 }
 
 export default function App() {
-  const courseCarouselRef = useRef<HTMLDivElement>(null)
-  const [activeCourse, setActiveCourse] = useState<CourseId>(() => getCourseId(window.location.pathname.split('/')[2]))
-  const [activeLevel, setActiveLevel] = useState<LevelId>(() => getCourseLevels(getCourseId(window.location.pathname.split('/')[2])).some((level) => level.id === window.location.pathname.split('/')[3]) ? window.location.pathname.split('/')[3] as LevelId : 'beginner')
-  const [screen, setScreen] = useState<Screen>(() => window.location.pathname.split('/')[4]?.startsWith('aula-') ? 'lesson' : window.location.pathname.startsWith('/aprender/') && window.location.pathname.split('/')[2] in courses ? 'learn' : window.location.pathname.startsWith('/aprender') ? 'topics' : window.location.pathname === '/aula' ? 'lesson' : 'home')
-  const [completedByCourse, setCompletedByCourse] = useState<Record<CourseId, number[]>>(() => ({ logic: readProgress('logic'), javascript: readProgress('javascript'), database: readProgress('database'), python: readProgress('python'), ai: readProgress('ai') }))
-  const [activeLesson, setActiveLesson] = useState(() => {
-    const match = window.location.pathname.match(/\/aula-(\d+)$/)
-    const routeCourse = getCourseId(window.location.pathname.split('/')[2])
-    return match ? Math.max(0, Math.min(courses[routeCourse].lessons.length - 1, Number(match[1]) - 1)) : 0
-  })
-  const [answer, setAnswer] = useState<number | null>(null)
-  const [showHint, setShowHint] = useState(false)
-  const [lessonStep, setLessonStep] = useState(0)
-  const [moduleMessage, setModuleMessage] = useState(false)
-  const lessonSteps = ['Objetivo', 'Entenda', 'Exemplo', 'Pratique']
-  const lessons = courses[activeCourse].lessons
-  const courseLevels = getCourseLevels(activeCourse)
-  const currentLevel = courseLevels.find((level) => level.id === activeLevel)!
-  const activeLevelLesson = activeLesson - currentLevel.start
-  const completedLessons = completedByCourse[activeCourse]
-  const lesson = lessons[activeLesson]
-  const lessonObjective = lesson.objective ?? `Ao concluir esta aula, você poderá explicar ${lesson.shortTitle.toLowerCase()} e aplicar essa ideia em um exemplo.`
-  const lessonSources = lesson.sources ?? courses[activeCourse].sources
-  const totalProgress = Math.round((completedLessons.length / lessons.length) * 100)
+  const [activeLesson, setActiveLesson] = useState(2)
+  const [expandedModule, setExpandedModule] = useState(0)
+  const [completed, setCompleted] = useState<number[]>([0, 1])
+  const [ranCode, setRanCode] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const current = allLessons[activeLesson]
+  const currentModule = useMemo(() => modules.findIndex((module) => module.lessons.includes(current)), [current])
+  const progress = Math.round((completed.length / allLessons.length) * 100)
 
-  useEffect(() => {
-    if (screen === 'lesson') document.getElementById('lesson-active')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [screen, activeLesson])
-
-  useEffect(() => {
-    if (screen !== 'home') return
-    const carousel = courseCarouselRef.current
-    if (!carousel) return
-    const timer = window.setInterval(() => {
-      const firstGroup = carousel.querySelector<HTMLElement>('.course-carousel-group')
-      const loopWidth = firstGroup?.getBoundingClientRect().width ?? 0
-      if (!loopWidth) return
-      if (carousel.scrollLeft >= loopWidth - 1) carousel.scrollLeft -= loopWidth
-      carousel.scrollLeft += 0.8
-    }, 16)
-    return () => window.clearInterval(timer)
-  }, [screen])
-
-  useEffect(() => {
-    function restoreRoute() {
-      const parts = window.location.pathname.split('/')
-      const routeCourse = parts[2]
-      const match = parts[4]?.match(/^aula-(\d+)$/)
-      if (routeCourse && routeCourse in courses) {
-        const courseId = routeCourse as CourseId
-        const level = getCourseLevels(courseId).find((item) => item.id === parts[3])
-        setActiveCourse(courseId)
-        if (level) setActiveLevel(level.id)
-        if (match) {
-          setActiveLesson(Math.max(0, Math.min(courses[courseId].lessons.length - 1, Number(match[1]) - 1)))
-          setScreen('lesson')
-        } else {
-          setScreen('learn')
-        }
-      } else if (window.location.pathname.startsWith('/aprender')) {
-        setScreen('topics')
-      } else {
-        setScreen('home')
-      }
-      setAnswer(null)
-      setShowHint(false)
-      setLessonStep(0)
-    }
-    window.addEventListener('popstate', restoreRoute)
-    return () => window.removeEventListener('popstate', restoreRoute)
-  }, [])
-
-  function openLesson(index: number) {
-    if (index > completedLessons.length) return
-    const nextLevel = getCourseLevels(activeCourse).find((level) => index >= level.start && index < level.end)!.id
-    setActiveLevel(nextLevel)
-    setActiveLesson(index)
-    setAnswer(null)
-    setShowHint(false)
-    setLessonStep(0)
-    window.history.pushState({}, '', `/aprender/${activeCourse}/${nextLevel}/aula-${index + 1}`)
-    setScreen('lesson')
+  function selectLesson(moduleIndex: number, lessonIndex: number) {
+    const nextIndex = modules.slice(0, moduleIndex).reduce((sum, module) => sum + module.lessons.length, 0) + lessonIndex
+    setActiveLesson(nextIndex)
+    setExpandedModule(moduleIndex)
+    setRanCode(false)
   }
 
-  function selectCourse(courseId: CourseId) {
-    setActiveCourse(courseId)
-    setActiveLevel('beginner')
-    setActiveLesson(0)
-    setAnswer(null)
-    setShowHint(false)
-    setLessonStep(0)
-    setModuleMessage(false)
-    window.history.pushState({}, '', `/aprender/${courseId}/beginner`)
-    setScreen('learn')
-  }
-
-  function moveCourseCarousel(direction: -1 | 1) {
-    const carousel = courseCarouselRef.current
-    if (!carousel) return
-    const firstGroup = carousel.querySelector<HTMLElement>('.course-carousel-group')
-    const poster = carousel.querySelector<HTMLElement>('.course-poster')
-    const gap = Number.parseFloat(firstGroup ? window.getComputedStyle(firstGroup).gap : '19') || 19
-    const step = (poster?.getBoundingClientRect().width ?? 315) + gap
-    const loopWidth = firstGroup?.getBoundingClientRect().width ?? carousel.scrollWidth / 2
-    let target = carousel.scrollLeft + step * direction
-    if (direction < 0 && target < 0) target += loopWidth
-    if (direction > 0 && target >= loopWidth) target -= loopWidth
-    carousel.scrollTo({ left: target, behavior: 'smooth' })
-  }
-
-  function completeLesson() {
-    if (answer !== lesson.answer) return
-    const next = [...new Set([...completedLessons, activeLesson])].sort((a, b) => a - b)
-    setCompletedByCourse((previous) => ({ ...previous, [activeCourse]: next }))
+  async function copyCode() {
     try {
-      localStorage.setItem(`codesocial-progress-${activeCourse}-v2`, JSON.stringify(next))
-      if (activeCourse === 'logic') {
-        localStorage.setItem('codesocial-progress-v1', JSON.stringify(next))
-        localStorage.setItem('codesocial-lesson-1', 'complete')
-      }
+      await navigator.clipboard.writeText(current.code)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
     } catch {
-      // The lesson remains usable if local storage is unavailable.
+      setCopied(false)
     }
-    if (activeLesson < lessons.length - 1) {
-      const nextLesson = activeLesson + 1
-      const nextLevel = getCourseLevels(activeCourse).find((level) => nextLesson >= level.start && nextLesson < level.end)!.id
-      setActiveLesson(nextLesson)
-      setActiveLevel(nextLevel)
-      window.history.pushState({}, '', `/aprender/${activeCourse}/${nextLevel}/aula-${nextLesson + 1}`)
-      setAnswer(null)
-      setShowHint(false)
-      setLessonStep(0)
-    } else {
-      setScreen('learn')
-      window.history.pushState({}, '', `/aprender/${activeCourse}/${activeLevel}`)
-      setModuleMessage(true)
-      window.setTimeout(() => document.getElementById('trilha')?.scrollIntoView({ behavior: 'smooth' }), 50)
+  }
+
+  function finishLesson() {
+    setCompleted((value) => value.includes(activeLesson) ? value : [...value, activeLesson])
+    if (activeLesson < allLessons.length - 1) {
+      setActiveLesson(activeLesson + 1)
+      setExpandedModule(modules.findIndex((module) => module.lessons.includes(allLessons[activeLesson + 1])))
     }
+    setRanCode(false)
   }
 
   return (
-    <>
-      {screen === 'lesson' ? <header className={`lesson-app-header course-theme-${activeCourse}`}>
-        <button className="lesson-app-back" type="button" onClick={() => { window.history.pushState({}, '', `/aprender/${activeCourse}/${activeLevel}`); setScreen('learn') }} aria-label="Voltar para a trilha"><span aria-hidden="true">‹</span><b>CodeSocial</b></button>
-        <div className="lesson-app-progress"><strong>{courses[activeCourse].title}: {currentLevel.title}</strong><div><span className="lesson-app-progress-track"><i style={{ width: `${totalProgress}%` }}/></span><small>{completedLessons.length}/{lessons.length} aulas · {totalProgress}%</small></div></div>
-        <span className="lesson-app-avatar" aria-label="CodeSocial">CS</span>
-      </header> : <header className="site-header">
-        <a className="brand" href="#inicio" onClick={() => setScreen('home')} aria-label="CodeSocial, início">
-          <span className="brand-mark">&lt;/&gt;</span><span>CodeSocial</span>
-        </a>
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#inicio" aria-label="Código Claro, início"><span className="brand-mark">c</span><span>Código Claro</span></a>
+        <nav className="primary-nav" aria-label="Navegação principal"><a className="nav-active" href="#curso">Curso</a><a href="#projetos">Projetos</a><a href="#recursos">Recursos</a></nav>
+        <button className="profile-button" aria-label="Perfil de estudante"><span>MC</span><i /></button>
+      </header>
 
-      </header>}
+      <main className="page" id="curso">
+        <section className="course-intro">
+          <div className="intro-copy">
+            <p className="eyebrow">TRILHA DE APRENDIZADO <span>·</span> 12 AULAS</p>
+            <h1>Python, do zero ao<br className="desktop-break" /> primeiro projeto.</h1>
+            <p className="intro-description">Aprenda Python na prática, construindo um projeto real passo a passo.</p>
+          </div>
+          <div className="intro-aside"><span className="python-symbol">Py</span><span>Fundamentos<br />até a prática</span></div>
+        </section>
 
-      {screen === 'home' ? (
-        <main id="inicio">
-          <section className="hero page-width">
-            <div className="hero-copy">
-              <p className="eyebrow"><span className="eyebrow-line" /> PROGRAMAÇÃO PARA COMEÇAR DO ZERO</p>
-              <h1>Aprender a programar pode ser <span>simples.</span></h1>
-              <div className="topics-marquee" aria-label="O que você vai aprender"><div className="topics-track">{[0,1].map((copy)=><div className="topics-group" key={copy} aria-hidden={copy===1}><span>Inteligência artificial</span><i/><span>Python</span><i/><span>JavaScript</span><i/><span>React</span><i/><span>APIs</span><i/><span>Banco de dados</span><i/></div>)}</div></div>
-              <p className="hero-description">Aulas curtas, exemplos do dia a dia e atividades para praticar. Aprenda no seu ritmo, sem cadastro.</p>
-              <div className="hero-actions"><a className="button button-primary" href="/aprender" onClick={(event)=>{event.preventDefault();window.history.pushState({},'','/aprender');setScreen('topics')}}>Quero aprender <span aria-hidden="true">→</span></a></div>
-              <div className="hero-proof"><span>GRÁTIS</span><i/><span>DO ZERO</span><i/><span>NO SEU TEMPO</span></div>
+        <section className="progress-section" aria-label="Progresso do curso">
+          <div className="progress-heading"><div><span>Seu progresso</span><strong>{completed.length} <small>de {allLessons.length} aulas</small></strong></div><span className="progress-percent">{progress}%</span></div>
+          <div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
+        </section>
+
+        <div className="learning-grid">
+          <section className="lesson-panel" aria-labelledby="lesson-title">
+            <div className="lesson-meta"><span>AULA {activeLesson + 1} DE {allLessons.length}</span><span className="meta-dot" /> <span>{modules[currentModule]?.title.toUpperCase()}</span></div>
+            <h2 id="lesson-title">{current.title}</h2>
+            <p className="lesson-summary">{current.summary}</p>
+
+            <div className="editor" aria-label="Exemplo de código Python">
+              <div className="editor-bar"><div className="file-label"><span className="file-python">Py</span><span>exemplo.py</span><span className="file-unsaved" /></div><div className="editor-actions"><button className="icon-button" onClick={copyCode} aria-label="Copiar código"><Icon name="copy" /></button><button className="run-button" onClick={() => setRanCode((value) => !value)}><Icon name="play" /> <span>Executar</span></button></div></div>
+              <pre className="code-area"><code>{current.code.split('\n').map((line, index) => <span className="code-line" key={`${index}-${line}`}><i>{index + 1}</i><span>{line || ' '}</span></span>)}</code></pre>
+              {ranCode && <div className="console-output"><span>SAÍDA</span><code>{activeLesson === 2 ? 'Nome: Ana\nIdade: 25\nAltura: 1.68\nEstudando Python: True' : activeLesson === 1 ? 'Olá, mundo!\nMeu primeiro programa' : 'Olá, Ana!'}</code></div>}
+              {copied && <span className="copy-feedback" role="status">Código copiado</span>}
             </div>
-            <div className="hero-mascot-wrap"><div className="mascot-orbit" aria-hidden="true"/><img className="hero-mascot" src="/mascote-bit.png" alt="Bit, mascote do CodeSocial, segurando um livro de programação"/><div className="mascot-greeting"><span>Oi, eu sou o Bit!</span><small>Vamos aprender juntos?</small></div><span className="mascot-spark spark-one" aria-hidden="true">✦</span><span className="mascot-spark spark-two" aria-hidden="true">✦</span></div>
+
+            <div className="lesson-note"><span className="note-icon">i</span><p><strong>Experimente:</strong> altere os valores e execute o código para ver o que muda.</p></div>
+            <div className="lesson-bottom"><span>Quando estiver pronto, avance para a próxima aula.</span><button className="complete-button" onClick={finishLesson}>{completed.includes(activeLesson) ? 'Continuar aula' : 'Concluir aula'} <Icon name="arrow" /></button></div>
           </section>
-          <section className="project-intro page-width">
-            <div className="project-intro-copy"><p className="eyebrow"><span className="eyebrow-line" /> SOBRE O CODESOCIAL</p><h2>Programação para todo mundo, desde o primeiro passo.</h2><p>O CodeSocial é um projeto educacional gratuito para quem quer começar a programar com confiança. As aulas estão em português, usam exemplos práticos e não exigem cadastro.</p></div>
-            <div className="project-points"><article><span>01</span><div><h3>Aprenda fazendo</h3><p>Conceitos curtos, exemplos claros e atividades para colocar cada ideia em prática.</p></div></article><article><span>02</span><div><h3>No seu ritmo</h3><p>Avance pelas trilhas quando quiser e acompanhe seu progresso neste dispositivo.</p></div></article><article><span>03</span><div><h3>Comece do zero</h3><p>Não precisa ter experiência: cada assunto parte do básico e constrói o próximo passo.</p></div></article></div>
-          </section>
-          <section className="project-journey">
-            <div className="page-width"><div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> COMO FUNCIONA</p><h2>Uma jornada simples, passo a passo.</h2></div><p className="section-aside">Explore os temas, escolha uma trilha e pratique com atividades interativas.</p></div>
-              <div className="journey-cards"><article><span className="journey-number">01</span><h3>Escolha um tema</h3><p>Explore lógica, JavaScript, banco de dados, Python ou inteligência artificial.</p></article><article><span className="journey-number">02</span><h3>Siga as aulas</h3><p>Aprenda um conceito de cada vez com explicações e exemplos do cotidiano.</p></article><article><span className="journey-number">03</span><h3>Pratique e avance</h3><p>Responda atividades, receba feedback e acompanhe as etapas concluídas.</p></article></div>
-            </div>
-          </section>
-          <section className="project-topics">
-            <div className="page-width project-topics-intro"><p className="eyebrow"><span className="eyebrow-line" /> TRILHAS DISPONÍVEIS</p><h2>Conhecimento para construir suas ideias.</h2><p>Todo projeto começa com curiosidade. Explore as trilhas, descubra como cada tecnologia se conecta ao mundo real e escolha por onde quer começar. Os conteúdos apresentam os fundamentos com calma, ajudam você a praticar e conectam cada nova ideia ao que já aprendeu.</p><div className="topics-count"><span>05</span> caminhos para explorar <i/> no seu ritmo</div></div>
-            <div className="course-carousel-shell"><div className="course-carousel-controls"><button type="button" onClick={() => moveCourseCarousel(-1)} aria-label="Trilha anterior">‹</button><button type="button" onClick={() => moveCourseCarousel(1)} aria-label="Próxima trilha">›</button></div>
-            <div className="course-carousel" ref={courseCarouselRef} onWheel={(event) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) { event.preventDefault(); event.currentTarget.scrollLeft += event.deltaY } }} tabIndex={0} role="region" aria-roledescription="carrossel" aria-label="Carrossel de trilhas de aprendizagem"><div className="course-carousel-track">
-              {[0, 1, 2, 3, 4, 5].map((copy) => <div className="course-carousel-group" key={copy} aria-hidden={copy > 0}>{([
-                { id: 'logic' as CourseId, number: '01', title: 'Lógica de programação', subtitle: 'O começo de toda boa ideia.', description: 'Algoritmos, condições e repetições para decompor problemas e planejar soluções.', icon: '</>', logo: null, tone: 'logic', tags: ['Algoritmos', 'Fluxogramas'] },
-                { id: 'javascript' as CourseId, number: '02', title: 'JavaScript', subtitle: 'A linguagem por trás da web interativa.', description: 'ECMAScript, DOM e eventos para criar interfaces e experiências interativas.', icon: 'JS', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg', tone: 'javascript', tags: ['ECMAScript', 'DOM'] },
-                { id: 'database' as CourseId, number: '03', title: 'Banco de dados', subtitle: 'Informação organizada para aplicações.', description: 'SQL e PostgreSQL: tabelas, relações e consultas para aplicações reais.', icon: '▤', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg', tone: 'database', tags: ['PostgreSQL', 'SQL'] },
-                { id: 'python' as CourseId, number: '04', title: 'Python', subtitle: 'Uma linguagem clara e versátil.', description: 'Python 3, funções e estruturas de dados para automação e análise.', icon: 'Py', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg', tone: 'python', tags: ['Python 3', 'Automação'] },
-                { id: 'ai' as CourseId, number: '05', title: 'Inteligência artificial', subtitle: 'Modelos, aprendizado e criação.', description: 'Machine learning e IA generativa, com atenção a aplicações e uso responsável.', icon: '✳', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg', tone: 'ai', tags: ['TensorFlow', 'IA generativa'] },
-              ]).map((course) => <article className={`course-poster course-poster-${course.tone}`} key={course.id}>
-                <span className="poster-topline"><span>TRILHA {course.number}</span><span>12 AULAS <i/> 3 NÍVEIS</span></span><span className="poster-art" aria-hidden="true"><span className="poster-orbit"/><span className={`poster-icon ${course.logo ? 'poster-icon-has-logo' : ''}`}>{course.logo && <img className="poster-logo" src={course.logo} alt="" loading="lazy" onError={(event) => { event.currentTarget.parentElement?.classList.remove('poster-icon-has-logo'); event.currentTarget.remove() }}/>}<span className="poster-icon-fallback">{course.icon}</span></span><span className="poster-spark">✦</span></span><span className="poster-copy"><span className="poster-kicker">{course.subtitle}</span><strong>{course.title}</strong><span className="poster-description">{course.description}</span><span className="poster-tags">{course.tags.map((tag) => <i key={tag}>{tag}</i>)}</span></span>
-              </article>)}</div>)}
-            </div></div></div><div className="carousel-hint page-width"><span className="carousel-hint-dot"/> Use as setas, a roda do mouse ou deslize para explorar todas as trilhas.</div>
-          </section>
-          <section className="project-manifesto"><div className="page-width manifesto-grid"><div className="manifesto-mark" aria-hidden="true">&lt;/&gt;</div><div><p className="eyebrow"><span className="eyebrow-line" /> NOSSA PROPOSTA</p><h2>Aprender tecnologia também deve ser acessível.</h2><p>A internet está cheia de ferramentas e serviços construídos com código, mas o primeiro contato com programação pode parecer distante. O CodeSocial nasceu para tornar esse começo mais acolhedor: com conteúdo em português, linguagem direta e espaço para experimentar sem medo de errar.</p><p>Aqui, aprender não significa decorar comandos. Significa entender como decompor uma ideia, testar possibilidades e melhorar uma solução aos poucos. Cada exercício é uma oportunidade de praticar esse jeito de pensar, com feedback para ajudar você a seguir em frente.</p><p>O projeto é gratuito e foi pensado para que você possa explorar sem criar uma conta. Seu progresso fica salvo no navegador deste dispositivo, para que seja simples retomar a trilha quando voltar.</p></div></div></section>
-          <section className="project-details page-width"><div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> FEITO PARA APRENDER DE VERDADE</p><h2>Mais do que assistir: entender, testar, descobrir.</h2></div><p className="section-aside">A confiança vem com prática. Por isso, cada etapa combina explicação, exemplo e participação.</p></div><div className="details-grid"><article className="detail-card detail-card-highlight"><span className="detail-icon">✳</span><h3>Explicações com contexto</h3><p>Os conceitos aparecem ligados a situações que fazem sentido. Em vez de começar por termos difíceis, mostramos a ideia, explicamos por que ela é útil e só então aproximamos o assunto do código.</p></article><article className="detail-card"><span className="detail-icon">⌘</span><h3>Prática em pequenas etapas</h3><p>Uma atividade curta ajuda a conferir o entendimento antes de seguir. Se a resposta ainda não estiver certa, as dicas convidam a pensar de outro jeito e tentar novamente.</p></article><article className="detail-card"><span className="detail-icon">↗</span><h3>Progresso que respeita seu ritmo</h3><p>Você escolhe quando estudar e pode retomar de onde parou. As trilhas organizam os assuntos em níveis para que o caminho pareça possível, mesmo no primeiro dia.</p></article></div></section>
-          <section className="project-faq"><div className="page-width faq-layout"><div><p className="eyebrow"><span className="eyebrow-line" /> PERGUNTAS FREQUENTES</p><h2>Antes de começar, vale saber.</h2><p>Um bom primeiro passo começa com expectativas claras. Reunimos algumas respostas para você conhecer melhor a experiência.</p></div><div className="faq-list"><details><summary>Preciso saber programar para começar?</summary><p>Não. As trilhas foram pensadas para iniciantes e começam pelos fundamentos. Você pode avançar sem experiência prévia e construir seu entendimento aula por aula.</p></details><details><summary>Preciso criar uma conta ou pagar?</summary><p>Não. O conteúdo é gratuito e você pode começar sem cadastro. O progresso é armazenado localmente no navegador que está usando.</p></details><details><summary>Como escolho minha primeira trilha?</summary><p>Se estiver em dúvida, comece por lógica de programação: ela ajuda a organizar ideias e resolver problemas. Se já tem curiosidade por uma tecnologia específica, também pode explorar os outros temas.</p></details><details><summary>Quanto tempo preciso reservar?</summary><p>Você decide. As aulas são divididas em partes curtas para facilitar uma pausa e uma retomada. Não existe prazo para concluir uma trilha.</p></details></div></div></section>
-          <section className="project-invitation page-width"><div><p className="eyebrow"><span className="eyebrow-line" /> SEU PRÓXIMO PASSO</p><h2>Toda pessoa que programa começou sem saber.</h2><p>Escolha uma ideia, faça sua primeira pergunta e descubra como o código pode ajudar a transformá-la em algo real. A sua jornada pode começar agora, no seu tempo e do seu jeito.</p><a className="button button-primary" href="/aprender" onClick={(event)=>{event.preventDefault();window.history.pushState({},'','/aprender');setScreen('topics')}}>Explorar as trilhas <span aria-hidden="true">→</span></a></div><span className="invitation-spark invitation-spark-one" aria-hidden="true">✦</span><span className="invitation-spark invitation-spark-two" aria-hidden="true">✧</span></section>
-        </main>
-      ) : screen === 'topics' ? (
-        <main className="topics-page page-width">
-          <div className="topics-intro">
-            <button className="back-link" onClick={() => { window.history.pushState({}, '', '/'); setScreen('home') }}>← Início</button>
-            <p className="eyebrow"><span className="eyebrow-line"/> ESCOLHA POR ONDE COMEÇAR</p>
-            <h1>O que você quer aprender?</h1>
-            <p>Escolha um tema e avance no seu ritmo. Você pode voltar e explorar outros assuntos depois.</p>
-          </div>
-          <div className="topic-cards">
-            <button className="topic-card topic-card-ready topic-card-recommended" onClick={() => selectCourse('logic')}>
-              <span className="topic-recommendation"><span aria-hidden="true">✦</span> Recomendado para iniciantes</span>
-              <span className="topic-card-heading"><span className="topic-icon topic-icon-logic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 5-6 7 6 7M16 5l6 7-6 7M14 3l-4 18"/></svg></span><span className="topic-status">01 · 8 AULAS · 3 NÍVEIS</span></span>
-              <strong>Lógica de programação</strong><span className="topic-description">Aprenda a organizar ideias, dividir problemas e criar instruções passo a passo.</span>
-              <span className="topic-card-bottom">12 aulas · 3 níveis <b aria-hidden="true">→</b></span>
-            </button>
-            <button className="topic-card topic-card-ready" onClick={() => selectCourse('javascript')}>
-              <span className="topic-card-heading"><span className="topic-icon topic-icon-js"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="" /></span><span className="topic-status">02 · 8 AULAS · 3 NÍVEIS</span></span>
-              <strong>JavaScript</strong><span className="topic-description">Conheça a linguagem usada para criar interações e aplicações para a web.</span>
-              <span className="topic-card-bottom">12 aulas · 3 níveis <b aria-hidden="true">→</b></span>
-            </button>
-            <button className="topic-card topic-card-ready" onClick={() => selectCourse('database')}>
-              <span className="topic-card-heading"><span className="topic-icon topic-icon-db"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" alt="" /></span><span className="topic-status">03 · 8 AULAS · 3 NÍVEIS</span></span>
-              <strong>Banco de dados</strong><span className="topic-description">Aprenda como organizar, consultar e relacionar informações.</span>
-              <span className="topic-card-bottom">12 aulas · 3 níveis <b aria-hidden="true">→</b></span>
-            </button>
-            <button className="topic-card topic-card-ready" onClick={() => selectCourse('python')}>
-              <span className="topic-card-heading"><span className="topic-icon topic-icon-python"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" /></span><span className="topic-status">04 · 8 AULAS · 3 NÍVEIS</span></span>
-              <strong>Python</strong><span className="topic-description">Conheça uma linguagem versátil e escreva seus primeiros programas.</span>
-              <span className="topic-card-bottom">12 aulas · 3 níveis <b aria-hidden="true">→</b></span>
-            </button>
-            <button className="topic-card topic-card-ready" onClick={() => selectCourse('ai')}>
-              <span className="topic-card-heading"><span className="topic-icon topic-icon-ai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3ZM19 14l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></svg></span><span className="topic-status">05 · 8 AULAS</span></span>
-              <strong>Inteligência Artificial</strong><span className="topic-description">Entenda como a IA funciona, aprenda a criar bons prompts e explore usos responsáveis.</span>
-              <span className="topic-card-bottom">12 aulas · 3 níveis <b aria-hidden="true">→</b></span>
-            </button>
-          </div>
-        </main>
-      ) : (
-        <main className={screen === 'lesson' ? `lesson-page course-theme-${activeCourse}` : 'learn-page page-width'}>
-          {screen === 'learn' && <button className="back-link" onClick={() => { window.history.pushState({}, '', '/aprender'); setScreen('topics') }}>Voltar aos temas</button>}
-          {screen === 'learn' && (
-          <section className="course-curriculum" id="trilha">
-            <div className="course-overview">
-              <div className="course-overview-copy"><p className="eyebrow"><span className="eyebrow-line"/> SUA TRILHA DE APRENDIZADO</p><h1>{courses[activeCourse].title}</h1><p>Avance aula por aula. Cada etapa concluída libera a próxima.</p></div>
-              <div className="course-progress-card">
-                <div className="course-progress-top"><span>SEU PROGRESSO</span><strong>{totalProgress}%</strong></div>
-                <div className="course-progress-track" role="progressbar" aria-label="Progresso da trilha" aria-valuemin={0} aria-valuemax={100} aria-valuenow={totalProgress}><span style={{ width: `${totalProgress}%` }}/></div>
-                <div className="course-progress-bottom"><span>{completedLessons.length} de {lessons.length} aulas concluídas</span><button type="button" onClick={() => openLesson(Math.min(completedLessons.length, lessons.length - 1))}>{completedLessons.length ? 'Continuar trilha' : 'Começar trilha'} <span aria-hidden="true">→</span></button></div>
-              </div>
-            </div>
-            {moduleMessage && <div className="module-message" role="status"><span>🎉</span><p><strong>Trilha concluída!</strong><br/>Você pode revisar as aulas quando quiser.</p><button onClick={() => setModuleMessage(false)} aria-label="Fechar mensagem">×</button></div>}
-            <div className="curriculum-heading"><div><p className="eyebrow"><span className="eyebrow-line"/> CONTEÚDO</p><h2>Etapas da trilha</h2></div><span>{courseLevels.length} níveis <i/> {lessons.length} aulas</span></div>
-            <div className="course-path" aria-label={`Trilha completa de ${courses[activeCourse].title}`}>
-              {courseLevels.map((level, levelIndex) => {
-                const unlocked = completedLessons.length >= level.start
-                const completed = completedLessons.length >= level.end
-                const current = activeLevel === level.id
-                const completedInLevel = completedLessons.filter((index) => index >= level.start && index < level.end).length
-                return <section className={`course-level ${unlocked ? 'course-level-unlocked' : 'course-level-locked'} ${current ? 'course-level-current' : ''} ${completed ? 'course-level-complete' : ''}`} key={level.id} aria-label={`${level.title}: ${courses[activeCourse].title}`}>
-                  <div className="course-level-heading">
-                    <span className={`course-level-marker ${completed ? 'marker-done' : unlocked ? 'marker-unlocked' : ''}`} aria-hidden="true">{completed ? '✓' : unlocked ? String(levelIndex + 1).padStart(2, '0') : '🔒'}</span>
-                    <div className="course-level-title"><p className="eyebrow">NÍVEL {String(levelIndex + 1).padStart(2, '0')}</p><h3>{level.title}: {courses[activeCourse].title}</h3><p>{level.description}</p></div>
-                    <span className="course-level-status">{completed ? 'CONCLUÍDO' : current ? 'NÍVEL ATUAL' : unlocked ? `${completedInLevel}/${level.end - level.start} AULAS` : 'BLOQUEADO'}</span>
-                  </div>
-                  <ol className="course-level-lessons">
-                    {lessons.slice(level.start, level.end).map((item, localIndex) => {
-                      const courseIndex = level.start + localIndex
-                      const available = courseIndex <= completedLessons.length
-                      const done = completedLessons.includes(courseIndex)
-                      return <li key={item.shortTitle}>
-                        <button className={`course-lesson ${available ? 'course-lesson-available' : 'course-lesson-locked'} ${done ? 'course-lesson-done' : ''} ${activeLesson === courseIndex ? 'course-lesson-current' : ''}`} onClick={() => openLesson(courseIndex)} disabled={!available} aria-current={activeLesson === courseIndex ? 'step' : undefined}>
-                          <span className="course-lesson-marker" aria-hidden="true">{done ? '✓' : available ? String(localIndex + 1).padStart(2, '0') : '🔒'}</span>
-                          <span className="course-lesson-copy"><b>{item.shortTitle}</b><small>{item.intro}</small></span>
-                          <span className="course-lesson-status">{done ? 'CONCLUÍDA' : available ? 'COMEÇAR' : 'BLOQUEADA'}</span>
-                        </button>
-                      </li>
-                    })}
-                  </ol>
+
+          <aside className="curriculum" aria-labelledby="curriculum-heading">
+            <div className="curriculum-title"><div><span className="curriculum-overline">SUA JORNADA</span><h2 id="curriculum-heading">Conteúdo do curso</h2></div><span className="curriculum-count">{allLessons.length} aulas</span></div>
+            <div className="module-list">
+              {modules.map((module, moduleIndex) => {
+                const firstLessonIndex = modules.slice(0, moduleIndex).reduce((sum, item) => sum + item.lessons.length, 0)
+                const moduleDone = module.lessons.every((_, lessonIndex) => completed.includes(firstLessonIndex + lessonIndex))
+                const open = expandedModule === moduleIndex
+                return <section className={`module ${open ? 'module-open' : ''}`} key={module.title}>
+                  <button className="module-heading" aria-expanded={open} onClick={() => setExpandedModule(open ? -1 : moduleIndex)}><span className={`module-number ${moduleDone ? 'number-done' : ''}`}>{moduleDone ? <Icon name="check" /> : String(moduleIndex + 1).padStart(2, '0')}</span><span className="module-name">{module.title}</span><span className={`module-chevron ${open ? 'chevron-open' : ''}`}><Icon name="chevron" /></span></button>
+                  {open && <ol className="lesson-list">{module.lessons.map((lesson, lessonIndex) => {
+                    const globalIndex = firstLessonIndex + lessonIndex
+                    const isActive = activeLesson === globalIndex
+                    const isDone = completed.includes(globalIndex)
+                    return <li key={lesson.title}><button className={`lesson-link ${isActive ? 'lesson-active' : ''} ${isDone ? 'lesson-done' : ''}`} onClick={() => selectLesson(moduleIndex, lessonIndex)} aria-current={isActive ? 'step' : undefined}><span className="lesson-status">{isDone ? <Icon name="check" /> : isActive ? <i /> : <b />}</span><span>{lesson.title}</span></button></li>
+                  })}</ol>}
                 </section>
               })}
             </div>
-          </section>
-          )}
-          {screen === 'lesson' && (
-            <div className="lesson-inline lesson" id="lesson-active"><div className="lesson-layout">
-            <article className="lesson-content">
-              <div className="lesson-heading">
-                <div className="lesson-heading-meta"><p className="eyebrow">{courses[activeCourse].title} <span className="lesson-heading-dot">·</span> {currentLevel.title} <span className="lesson-heading-dot">·</span> AULA {String(activeLesson + 1).padStart(2, '0')} DE {lessons.length}</p><span className="lesson-duration">ETAPA {String(lessonStep + 1).padStart(2, '0')} DE 04</span></div>
-                <h1>{lesson.title}</h1>
-                <p className="lesson-lead">{lesson.intro}</p>
-              </div>
-              <nav className="lesson-outline lesson-outline-mobile" aria-label="Conteúdo desta aula">
-                {lessonSteps.map((step, index) => <button type="button" key={step} className={lessonStep === index ? 'lesson-step-active' : ''} onClick={() => setLessonStep(index)} aria-current={lessonStep === index ? 'step' : undefined}><span>{String(index + 1).padStart(2, '0')}</span>{step}</button>)}
-              </nav>
-              {lessonStep === 0 && <section className="lesson-objective lesson-step-page" id="lesson-objective"><span className="lesson-section-kicker">OBJETIVO DE APRENDIZAGEM</span><h2>O que você vai aprender</h2><p>{lessonObjective}</p></section>}
-              {lessonStep === 1 && <div className="lesson-step-page"><section className="concept-card lesson-section" id="lesson-concept"><div className="concept-icon">💡</div><div><span className="lesson-section-kicker">02 · CONCEITO</span><h2>A ideia principal</h2><p>{lesson.concept}</p></div></section><aside className="gentle-tip lesson-takeaway"><span>🌿</span><p><strong>Guarde esta ideia</strong>{lesson.tip}</p></aside></div>}
-              {lessonStep === 2 && <section className="example-card lesson-section lesson-step-page" id="lesson-example"><div className="example-heading"><span className="example-icon">✦</span><div><span className="lesson-section-kicker">03 · EXEMPLO RESOLVIDO</span><h2>{lesson.exampleTitle}</h2></div></div>{lesson.code && <pre className="lesson-code"><code>{lesson.code}</code><span>O computador executa uma linha por vez, de cima para baixo.</span></pre>}<ol className="example-steps">{lesson.example.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, '0')}</span><p>{step}</p></li>)}</ol></section>}
-
-              {lessonStep === 3 && <section className="exercise-card lesson-section lesson-step-page" id="lesson-practice" aria-labelledby="exercise-title">
-                <div className="exercise-topline"><span className="exercise-label">04 · PRÁTICA GUIADA</span><span className="exercise-count">ATIVIDADE {String(activeLevelLesson + 1).padStart(2, '0')} DE {currentLevel.end - currentLevel.start}</span></div>
-                {(activeCourse === 'javascript' || activeCourse === 'python' || activeCourse === 'database') && <CodePlayground key={`${activeCourse}-${activeLesson}`} language={activeCourse === 'database' ? 'sql' : activeCourse} initialCode={lesson.code ?? (activeCourse === 'database' ? 'SELECT * FROM livros;' : 'print("Olá, mundo!")')} />}
-                <h2 id="exercise-title">{lesson.question}</h2>
-                <p className="exercise-instruction">Escolha uma resposta. Se ficar em dúvida, peça uma dica.</p>
-                <div className="answer-options">{lesson.options.map((option, index) => {
-                  const selected = answer === index
-                  const correct = selected && index === lesson.answer
-                  const wrong = selected && index !== lesson.answer
-                  return <button key={option} className={`answer-option ${correct ? 'answer-correct' : ''} ${wrong ? 'answer-wrong' : ''}`} onClick={() => setAnswer(index)} aria-pressed={selected}><span className="answer-letter">{String.fromCharCode(65 + index)}</span><span>{option}</span><span className="answer-mark" aria-hidden="true">{correct ? '✓' : wrong ? '↻' : '→'}</span></button>
-                })}</div>
-                {answer !== null && <p className={`answer-feedback ${answer === lesson.answer ? 'feedback-good' : 'feedback-try'}`} role="status"><span>{answer === lesson.answer ? '✨' : '💛'}</span>{answer === lesson.answer ? lesson.correct : lesson.retry}</p>}
-                {showHint && <p className="hint-message" role="status"><span>💡</span>{lesson.hint}</p>}
-                <div className="exercise-actions"><button className="hint-button" onClick={() => setShowHint(!showHint)} aria-expanded={showHint}>{showHint ? 'Esconder dica' : 'Preciso de uma dica'} <span aria-hidden="true">{showHint ? '−' : '?'}</span></button><button className="button button-primary lesson-next" disabled={answer !== lesson.answer} onClick={completeLesson}>{activeLesson === lessons.length - 1 ? 'Concluir trilha' : 'Entendi, próxima aula'} <span aria-hidden="true">→</span></button></div>
-              </section>}
-              {lessonStep === 3 && lessonSources.length > 0 && <aside className="lesson-sources" aria-label="Fontes para aprofundar"><span className="lesson-section-kicker">05 · CONTINUE ESTUDANDO</span><strong>Fontes para aprofundar</strong><ul>{lessonSources.map((source) => <li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label}<span aria-hidden="true"> ↗</span></a></li>)}</ul></aside>}
-              {lessonStep < 3 && <div className="lesson-step-controls"><button type="button" onClick={() => setLessonStep((step) => Math.max(0, step - 1))} disabled={lessonStep === 0}>← Etapa anterior</button><span>{String(lessonStep + 1).padStart(2, '0')} / 04</span><button type="button" onClick={() => setLessonStep((step) => Math.min(3, step + 1))}>Próxima etapa <span aria-hidden="true">→</span></button></div>}
-              <p className="lesson-footer-note">Sem pressa. Você pode voltar e rever esta aula quando quiser.</p>
-            </article>
-            <nav className="lesson-outline" aria-label="Conteúdo desta aula">
-              <span className="lesson-outline-heading">NESTA AULA</span>
-              {lessonSteps.map((step, index) => <button type="button" key={step} className={lessonStep === index ? 'lesson-step-active' : ''} onClick={() => setLessonStep(index)} aria-current={lessonStep === index ? 'step' : undefined}><span>{String(index + 1).padStart(2, '0')}</span>{step}</button>)}
-            </nav>
-          </div>
-</div>
-          )}
-        </main>
-      )}
-    </>
+            <div className="curriculum-footer"><span className="footer-line" /><span>UM PASSO DE CADA VEZ</span><span className="footer-line" /></div>
+          </aside>
+        </div>
+        <footer className="page-footer"><span>Aprender é construir, linha por linha.</span><span>PYTHON PARA QUEM ESTÁ COMEÇANDO</span></footer>
+      </main>
+    </div>
   )
 }
