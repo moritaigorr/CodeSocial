@@ -1,0 +1,70 @@
+@media (max-width: 767px) {
+  .page,
+  .topbar {
+    width: calc(100% - 48px);
+  }
+
+  .topbar {
+    min-height: 68px;
+    gap: var(--space-3);
+  }
+
+  .primary-nav {
+    min-height: 68px;
+    gap: var(--space-2);
+  }
+
+  .primary-nav a {
+    font-size: var(--text-caption);
+  }
+
+  .brand {
+    gap: var(--space-1);
+    font-size: var(--text-body);
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: var(--text-section);
+  }
+
+  .profile-button {
+    width: 36px;
+    height: 36px;
+    font-size: var(--text-overline);
+  }
+
+  .page {
+    padding-block: var(--space-6) var(--space-4);
+  }
+
+  .course-intro {
+    padding-bottom: var(--space-5);
+  }
+
+  .course-intro h1 {
+    font-size: var(--text-h1-mobile);
+    line-height: var(--line-height-heading);
+  }
+
+  .intro-description {
+    font-size: var(--text-body-small);
+  }
+
+  .intro-aside {
+    display: none;
+  }
+
+  .learning-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .curriculum {
+    grid-row: 1;
+  }
+
+  .lesson-panel {
+    grid-row: 2;
+  }
+}

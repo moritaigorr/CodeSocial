@@ -1,0 +1,54 @@
+.lesson-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 0 var(--space-3) var(--space-6);
+  list-style: none;
+}
+
+.lesson-link {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  text-align: left;
+  cursor: pointer;
+  line-height: var(--line-height-body);
+  transition:
+    background var(--duration-fast),
+    color var(--duration-fast);
+}
+
+.lesson-link.lesson-active {
+  border-color: var(--color-border-interactive);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.lesson-status {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-pill);
+}
+
+.lesson-status i,
+.lesson-status b {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+}
+
+.lesson-status b {
+  background: var(--color-border-interactive);
+}

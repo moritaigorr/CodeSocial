@@ -4,6 +4,8 @@
 
 Descrever a arquitetura inicial do CodeSocial: uma plataforma gratuita para ensinar fundamentos de programação em português, com aulas interativas e execução de Python no navegador. O MVP deve permitir que uma pessoa comece a aprender sem criar uma conta.
 
+Este documento registra uma arquitetura proposta, não uma lista de funcionalidades já implementadas. Consulte [`PADRAO_DO_PROJETO.md`](PADRAO_DO_PROJETO.md) para a organização vigente e verifique o código antes de descrever uma capacidade como disponível.
+
 ## Visão geral
 
 A primeira versão é uma aplicação web no lado do cliente, construída com React e TypeScript. O conteúdo educacional é empacotado com a aplicação, o Pyodide executa os exercícios Python no navegador e o LocalStorage guarda o progresso no dispositivo da pessoa.
@@ -42,15 +44,17 @@ flowchart TD
 
 ## Módulos previstos
 
-| Ordem | Módulo | Objetivo |
-|---|---|---|
-| 1 | Lógica de programação | Aprender a resolver problemas. |
-| 2 | Variáveis e tipos de dados | Entender como armazenar informações. |
-| 3 | Condicionais | Tomar decisões com código. |
-| 4 | Loops | Automatizar tarefas repetitivas. |
-| 5 | Funções | Escrever código reutilizável. |
+| Ordem | Módulo                     | Objetivo                             |
+| ----- | -------------------------- | ------------------------------------ |
+| 1     | Lógica de programação      | Aprender a resolver problemas.       |
+| 2     | Variáveis e tipos de dados | Entender como armazenar informações. |
+| 3     | Condicionais               | Tomar decisões com código.           |
+| 4     | Loops                      | Automatizar tarefas repetitivas.     |
+| 5     | Funções                    | Escrever código reutilizável.        |
 
 ## Organização sugerida do código
+
+Esta árvore é uma proposta de arquitetura do MVP, não o retrato dos arquivos atualmente implementados. Para a organização vigente, consulte [`PADRAO_DO_PROJETO.md`](PADRAO_DO_PROJETO.md); para decisões visuais, consulte [`design-system/README.md`](design-system/README.md).
 
 ```text
 codesocial/
@@ -94,15 +98,15 @@ Como os dados permanecem no dispositivo, o progresso não sincroniza entre naveg
 
 ## Stack proposta
 
-| Tecnologia | Responsabilidade |
-|---|---|
-| React | Interface e composição da aplicação |
-| TypeScript | Tipagem e estrutura do código |
-| Tailwind CSS | Estilização responsiva |
-| Pyodide | Execução de Python no navegador |
-| LocalStorage | Progresso local |
-| GitHub | Versionamento do código |
-| Vercel | Publicação da aplicação |
+| Tecnologia   | Responsabilidade                    |
+| ------------ | ----------------------------------- |
+| React        | Interface e composição da aplicação |
+| TypeScript   | Tipagem e estrutura do código       |
+| Tailwind CSS | Estilização responsiva              |
+| Pyodide      | Execução de Python no navegador     |
+| LocalStorage | Progresso local                     |
+| GitHub       | Versionamento do código             |
+| Vercel       | Publicação da aplicação             |
 
 ## Decisões do MVP
 
@@ -124,4 +128,3 @@ Certificados, ranking, assistente com IA e autenticação estão fora do escopo 
 ## Referências do projeto
 
 - `CodeSocial_Especificacao.docx` — proposta do produto, escopo funcional, stack e pendências acadêmicas.
-

@@ -1,0 +1,33 @@
+@media (max-width: 1023px) {
+  .page,
+  .topbar {
+    width: calc(100% - 64px);
+  }
+
+  .topbar {
+    gap: var(--space-5);
+  }
+
+  .learning-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+    gap: var(--space-4);
+  }
+
+  .lesson-panel {
+    padding: var(--space-5);
+  }
+}
+
+@media (max-width: 900px) {
+  .learning-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .curriculum {
+    grid-row: 1;
+  }
+
+  .lesson-panel {
+    grid-row: 2;
+  }
+}

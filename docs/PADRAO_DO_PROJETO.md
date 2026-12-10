@@ -6,25 +6,69 @@ Uma plataforma de aprendizagem focada em um curso de Python para iniciantes. A e
 
 ## Direção visual
 
-- Interface editorial e minimalista, com bastante espaço em branco.
-- Fundo cinza muito claro, superfícies brancas, texto azul-marinho e azul como cor de ação.
-- Tipografia de leitura sem serifa; código em fonte monoespaçada.
-- Bordas finas e sombras discretas. Evitar gradientes, ilustrações decorativas e cartões redundantes.
-- Layout em duas colunas no desktop; no celular, currículo antes da aula.
-- Estados interativos precisam ter foco visível, rótulos acessíveis e feedback direto.
+Seguir o Pyra Design System v1.1, documentado em `docs/design-system/pyra-v1.1/`. Usar aparência editorial, amigável e monocromática, com Manrope na interface, JetBrains Mono no código, fundo branco, superfícies cinza-claro, texto preto, espaços generosos e contornos finos. Evitar gradientes, sombras pesadas e cartões sem função.
+
+`src/styles/tokens.css` é a fonte central de tokens. Componentes usam tokens semânticos; cores e medidas fundamentais não devem ser duplicadas em estilos locais. A referência PNG é conceitual: não copiar a marca Pinterest nem conteúdo fictício da imagem. Preservar a marca e o conteúdo atual do produto.
 
 ## Organização do código
 
 ```text
 src/
-  App.tsx              composição da tela e estado da experiência
-  styles.css           tokens visuais, componentes e regras responsivas
-  data/course.ts       tipos e conteúdo do curso
-  components/          componentes reutilizáveis quando a interface crescer
-  features/            fluxos maiores isolados por domínio
+  main.tsx                         inicialização do React
+  App.tsx                          composição da experiência e estado da página
+  components/                      unidades de interface do fluxo atual
+    icons.tsx                      ícones compartilhados da interface
+  data/                            conteúdo estático e tipos do curso
+    course.ts                      ponto de entrada e ordem dos módulos
+    foundations.ts                 aulas de fundamentos
+    flow-and-structures.ts         aulas de fluxo e estruturas de dados
+    functions-and-project.ts       aulas de funções e projeto final
+    types.ts                       tipos usados pelo conteúdo
+  styles.css                       ponto de entrada dos estilos
+  styles/
+    tokens.css                     tokens primitivos, semânticos e de componente
+    *.css                          estilos por área, importados em ordem de cascata
+  features/                        funcionalidades separadas por domínio, quando crescerem
+docs/
+  README.md                        índice da documentação
+  design-system/
+    README.md                      integração do sistema visual no projeto
+    pyra-v1.1/                     documentos e referência originais do sistema
+scripts/
+  check-file-length.mjs            valida o limite de linhas dos arquivos de código
 ```
 
-Manter a composição da página em `App.tsx` enquanto a experiência for pequena. Ao surgir uma segunda tela ou uma unidade interativa independente, mover a unidade para `components/` ou `features/` sem duplicar estilos e regras.
+### Regras de organização
+
+- `main.tsx` inicializa a aplicação; não deve conter regras da experiência.
+- `App.tsx` conecta as áreas da página e mantém o estado que elas compartilham. Mover unidades visuais para componentes quando isso deixar a composição mais fácil de acompanhar.
+- `components/` guarda unidades pequenas de interface enquanto o produto tem um único fluxo principal. Ícones e controles usados por mais de uma área podem continuar aqui.
+- `features/<domínio>/components/` guarda componentes exclusivos de uma funcionalidade quando o produto ganhar outros fluxos ou quando essa área passar a ter vários arquivos próprios.
+- `data/` guarda conteúdo estático e tipos, nunca marcação JSX ou lógica de interface. Um arquivo por módulo mantém as aulas fáceis de localizar; `course.ts` define a ordem de exibição.
+- `features/<domínio>/` agrupa interface, regras e dados que pertencem ao mesmo fluxo. Criar essa pasta quando houver comportamento próprio ou vários arquivos relacionados; não criar pastas vazias antecipadamente.
+- `styles.css` é o único ponto importado pela aplicação. Folhas específicas ficam em `styles/`; preserve a ordem dos imports porque ela define a cascata.
+- Arquivos `.test.ts` e `.test.tsx`, quando criados, ficam junto do módulo que cobrem. Imagens e ícones estáticos ficam em `public/` quando precisam de URL direta; ilustrações importadas por um componente ficam próximas dele.
+- Usar `kebab-case` nos nomes de arquivos e pastas; usar `PascalCase` em componentes React e tipos; usar `camelCase` em funções, variáveis e propriedades.
+- Manter as dependências em uma direção: a composição pode importar funcionalidades, e funcionalidades podem importar componentes compartilhados e dados. Componentes compartilhados não devem importar a aplicação ou uma funcionalidade específica.
+
+## Qualidade do código
+
+- Limite: cada arquivo de código pode ter no máximo 100 linhas físicas. A regra vale para TypeScript, TSX, JavaScript, CSS, HTML e SVG do projeto; dependências, arquivos gerados e documentação ficam fora dela.
+- TypeScript: manter `strict`, `noUnusedLocals`, `noUnusedParameters` e `noFallthroughCasesInSwitch` habilitados.
+- Lint: `npm run lint` executa Oxlint com regras de correção e suspeita, verificações dos Hooks do React e acessibilidade JSX.
+- Formatação: usar Prettier com a configuração compartilhada do repositório; verificar com `npm run format:check`.
+- Tamanho: `npm run check:file-length` falha quando qualquer arquivo de código ultrapassa 100 linhas.
+- Verificação completa: `npm run quality` executa lint, formatação, limite por arquivo e build de produção.
+- Dividir arquivos por responsabilidade quando chegarem perto do limite; não comprimir código em linhas longas para contornar a regra.
+
+O limite de 100 linhas é uma regra local deste projeto, não um número universal da indústria. O verificador conta linhas físicas e inclui linhas em branco para impedir arquivos longos disfarçados por formatação compacta.
+
+Referências consultadas:
+
+- [Oxlint: configuração e regras](https://oxc.rs/docs/guide/usage/linter/config) — lint de JavaScript, TypeScript e regras de React.
+- [TypeScript: opções de configuração](https://www.typescriptlang.org/tsconfig/) — verificações estritas do compilador.
+- [React: regras para componentes e Hooks](https://react.dev/reference/rules) — componentes e Hooks devem manter a renderização previsível.
+- [Prettier: opções](https://prettier.io/docs/options) — configuração compartilhada de formatação.
 
 ## Modelo de conteúdo
 
@@ -38,15 +82,15 @@ Evoluções previstas para o modelo: objetivo de aprendizagem, saída esperada, 
 
 ```ts
 type Lesson = {
-  title: string
-  summary: string
-  code: string
-}
+  title: string;
+  summary: string;
+  code: string;
+};
 
 type Module = {
-  title: string
-  lessons: Lesson[]
-}
+  title: string;
+  lessons: Lesson[];
+};
 ```
 
 ## Padrão de uma aula

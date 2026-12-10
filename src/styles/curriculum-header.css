@@ -1,0 +1,30 @@
+.curriculum {
+  padding: var(--space-5);
+}
+
+.curriculum-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.curriculum-overline {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-overline);
+}
+
+.curriculum-title h2 {
+  margin: 0;
+  font-size: var(--text-section);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+
+.curriculum-count {
+  flex: none;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}

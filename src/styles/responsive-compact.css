@@ -1,0 +1,58 @@
+@media (max-width: 389px) {
+  .page,
+  .topbar {
+    width: calc(100% - 32px);
+  }
+
+  .topbar {
+    gap: var(--space-2);
+  }
+
+  .primary-nav {
+    gap: var(--space-1);
+  }
+
+  .primary-nav a {
+    font-size: var(--text-overline);
+  }
+
+  .brand {
+    font-size: var(--text-label);
+  }
+
+  .profile-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .progress-heading > div {
+    gap: var(--space-2);
+  }
+
+  .progress-heading small,
+  .progress-percent {
+    font-size: var(--text-caption);
+  }
+
+  .lesson-panel,
+  .curriculum {
+    padding: var(--space-4);
+  }
+
+  .lesson-panel h2 {
+    font-size: var(--text-h2-mobile);
+  }
+
+  .lesson-bottom {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .complete-button {
+    width: 100%;
+  }
+
+  .page-footer {
+    flex-direction: column;
+  }
+}
