@@ -1,0 +1,67 @@
+@media (max-width: 1023px) {
+  .module-journey {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .module-stop:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .module-stop:nth-child(even) {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--color-subtle);
+  }
+  .module-stop:nth-child(odd),
+  .module-stop:nth-child(even) {
+    padding-top: var(--space-4);
+  }
+  .module-stop:nth-child(n + 3) {
+    border-top: 1px solid var(--color-subtle);
+  }
+  .module-stop:nth-child(3n + 2),
+  .module-stop:nth-child(3n) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .module-stop:nth-child(even) {
+    border-left: 1px solid var(--color-subtle);
+    padding-left: var(--space-4);
+  }
+}
+
+@media (max-width: 767px) {
+  .learning-illustration {
+    max-height: none;
+  }
+  .learning-illustration img {
+    width: min(100%, 230px);
+  }
+  .module-journey {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .module-stop,
+  .module-stop:nth-child(odd),
+  .module-stop:nth-child(even),
+  .module-stop:nth-child(3n + 2),
+  .module-stop:nth-child(3n) {
+    display: grid;
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-subtle);
+  }
+  .module-stop:first-child {
+    border-top: 0;
+  }
+  .module-stop h3 {
+    margin-bottom: var(--space-1);
+  }
+  .module-detail {
+    min-width: 0;
+  }
+  .faq-content {
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    gap: var(--space-3);
+  }
+}

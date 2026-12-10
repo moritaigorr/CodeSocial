@@ -23,18 +23,6 @@
     font-size: var(--text-body);
   }
 
-  .brand-mark {
-    width: 28px;
-    height: 28px;
-    font-size: var(--text-section);
-  }
-
-  .profile-button {
-    width: 36px;
-    height: 36px;
-    font-size: var(--text-overline);
-  }
-
   .page {
     padding-block: var(--space-6) var(--space-4);
   }

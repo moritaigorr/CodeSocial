@@ -1,0 +1,19 @@
+.landing-page .hero-copy,
+.landing-page .learning-illustration {
+  animation: landing-enter var(--duration-normal) ease-out both;
+}
+
+.landing-page .learning-illustration {
+  animation-delay: var(--duration-fast);
+}
+
+@keyframes landing-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

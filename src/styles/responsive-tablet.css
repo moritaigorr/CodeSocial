@@ -24,10 +24,12 @@
   }
 
   .curriculum {
+    grid-column: 1;
     grid-row: 1;
   }
 
   .lesson-panel {
+    grid-column: 1;
     grid-row: 2;
   }
 }

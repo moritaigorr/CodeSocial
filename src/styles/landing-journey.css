@@ -1,0 +1,78 @@
+.learning-illustration {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.learning-illustration img {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+}
+
+.module-journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.module-stop {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+}
+
+.module-index {
+  display: grid;
+  width: var(--space-6);
+  height: var(--space-6);
+  place-items: center;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-family: var(--font-family-code);
+}
+
+.module-stop:nth-child(3n + 2),
+.module-stop:nth-child(3n) {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-subtle);
+}
+
+.module-stop:nth-child(n + 4) {
+  border-top: 1px solid var(--color-subtle);
+}
+
+.module-stop:nth-child(3n + 2),
+.module-stop:nth-child(3n) {
+  padding-top: var(--space-4);
+}
+
+.module-stop h3 {
+  margin-top: 0;
+}
+.module-detail {
+  flex: 1;
+}
+.module-level {
+  font-family: var(--font-family-code);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+}
+
+.roadmap-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}

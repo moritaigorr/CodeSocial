@@ -1,7 +1,30 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import "./styles.css";
+import "./styles/tokens.css";
+import "./styles/global.css";
+import "./styles/header.css";
+import "./styles/landing-layout.css";
+import "./styles/landing-controls.css";
+import "./styles/landing-motion.css";
+import "./styles/landing-components.css";
+import "./styles/landing-responsive.css";
+import "./styles/landing-journey.css";
+import "./styles/landing-journey-responsive.css";
+import "./styles/course-intro.css";
+import "./styles/progress.css";
+import "./styles/learning-layout.css";
+import "./styles/code-editor-frame.css";
+import "./styles/code-editor-controls.css";
+import "./styles/code-editor-output.css";
+import "./styles/lesson-actions.css";
+import "./styles/curriculum-header.css";
+import "./styles/curriculum-modules.css";
+import "./styles/curriculum-lessons.css";
+import "./styles/curriculum-footer.css";
+import "./styles/responsive-tablet.css";
+import "./styles/responsive-mobile.css";
+import "./styles/responsive-compact.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

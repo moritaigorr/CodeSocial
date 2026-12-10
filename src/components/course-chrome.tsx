@@ -1,21 +1,18 @@
-export function CourseHeader() {
+export function CourseHeader({ isLanding = false }: { isLanding?: boolean }) {
   return (
     <header className="topbar">
-      <a className="brand" href="#inicio" aria-label="Código Claro, início">
-        <span className="brand-mark">c</span>
-        <span>Código Claro</span>
+      <a className="brand" href="/" aria-label="Pyra, início">
+        <img className="brand-logo" src="/pyra-logo.png" alt="" />
       </a>
       <nav className="primary-nav" aria-label="Navegação principal">
-        <a className="nav-active" href="#curso">
+        <a
+          className={isLanding ? undefined : "nav-active"}
+          href="/#curso"
+          aria-current={isLanding ? undefined : "page"}
+        >
           Curso
         </a>
-        <a href="#projetos">Projetos</a>
-        <a href="#recursos">Recursos</a>
       </nav>
-      <button className="profile-button" aria-label="Perfil de estudante">
-        <span>MC</span>
-        <i />
-      </button>
     </header>
   );
 }
@@ -24,7 +21,7 @@ export function CourseFooter() {
   return (
     <footer className="page-footer">
       <span>Aprender é construir, linha por linha.</span>
-      <span>PYTHON PARA QUEM ESTÁ COMEÇANDO</span>
+      <span>PYTHON DO ZERO AO AVANÇADO</span>
     </footer>
   );
 }
