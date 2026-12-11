@@ -5,7 +5,6 @@ import { CourseIntro } from "./components/course-intro";
 import { Curriculum } from "./components/curriculum";
 import { LessonPanel } from "./components/lesson-panel";
 import { ProgressOverview } from "./components/progress-overview";
-import { CourseRoadmap } from "./components/course-roadmap";
 
 export default function CoursePage() {
   const [activeLesson, setActiveLesson] = useState(0);
@@ -60,7 +59,6 @@ export default function CoursePage() {
       <main className="page" id="curso">
         <CourseIntro />
         <ProgressOverview completedCount={completed.length} />
-        <CourseRoadmap />
         <div className="learning-grid">
           <Curriculum
             activeLesson={activeLesson}

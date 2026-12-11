@@ -1,3 +1,5 @@
+import { FaqDialog } from "./faq-dialog";
+
 export function CourseHeader({ isLanding = false }: { isLanding?: boolean }) {
   const onRoadmap = window.location.pathname === "/trilha";
   return (
@@ -20,6 +22,7 @@ export function CourseHeader({ isLanding = false }: { isLanding?: boolean }) {
         >
           Trilha
         </a>
+        <FaqDialog />
       </nav>
     </header>
   );

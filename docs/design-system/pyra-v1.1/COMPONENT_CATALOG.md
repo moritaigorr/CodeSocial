@@ -4,8 +4,7 @@
 
 Página pública de entrada. Composição: Header com wordmark Pyra, hero com a
 ilustração da estudante e serpente, CTA primário e acesso à trilha,
-etapas de aprendizagem, projeto do curso, FAQ nativo com a pose de dúvida e
-Footer. A implementação fica em
+etapas de aprendizagem, projeto do curso e Footer. A implementação fica em
 `src/components/landing-page.tsx`.
 
 | Item           | Contrato                                                                                                          |
@@ -27,7 +26,7 @@ transições, sem esconder conteúdo.
 `isLanding?: boolean` alterna o estado do cabeçalho público. O wordmark de Pyra vem de
 `public/pyra-logo.png`. Na landing, remove o item
 ativo; na rota `/#curso`, destaca o link Curso. A navegação compartilhada mantém
-os links Curso e Trilha; Trilha fica ativa em `/trilha`.
+os links Curso e Trilha; Trilha fica ativa em `/trilha`. O botão “Dúvidas frequentes” abre o FaqDialog.
 
 ## LandingModules e LandingAbout
 
@@ -36,7 +35,7 @@ nove etapas de `src/data/course-roadmap.ts` na tela separada `RoadmapPage` em
 `/trilha`; não representa aulas publicadas nem
 exibe contagens futuras. Uma nota informa que as aulas disponíveis começam pelos
 fundamentos. A landing page não repete a lista. `LandingAbout` explica as etapas de estudo e o projeto integrador
-planejado, e mantém perguntas nativas expansíveis. Ambas usam tokens e
+planejado, e mantém as etapas de estudo e o projeto planejado. Ambas usam tokens e
 breakpoints da página. A tela `/trilha` concentra a lista: três colunas no desktop,
 duas em tablet e uma em mobile. A lista pode continuar abaixo da dobra conforme
 a altura do viewport.
@@ -88,3 +87,17 @@ ordenada com títulos H4, resumos curtos e numeração contínua de 01 a 09. O a
 de disponibilidade fica junto ao título da trilha. Usa divisórias sem cartões;
 uma coluna no mobile, duas em tablet e três no desktop. A ordem DOM acompanha a
 sequência de estudo. Não há interação ou teclado especial nos grupos.
+## FaqDialog
+
+Composição de FAQ acionada pelo botão “Dúvidas frequentes” no `CourseHeader`.
+Usa `<dialog>` nativo e botões de acordeão com `aria-expanded` e `aria-controls`.
+Em telas largas, reutiliza a ilustração de FAQ à esquerda do painel branco; em telas estreitas, a imagem fica acima. A ilustração flutua verticalmente e respeita movimento reduzido. O botão X tem 44 px e nome acessível “Fechar”; perguntas abrem respostas com transição de altura e opacidade.
+
+| Item | Contrato |
+| --- | --- |
+| API | Sem props; perguntas e respostas são exibidas por `src/components/faq-accordion.tsx`. |
+| Ações | Abrir pelo header, fechar pelo botão, Escape ou mecanismo nativo do diálogo. |
+| Estados | Diálogo fechado/aberto; acordeões expandidos/recolhidos com transição suave. |
+| Responsivo | Largura limitada e conteúdo com rolagem interna em telas baixas. |
+| Acessibilidade | Botão nativo, nome acessível do diálogo, foco contido e devolvido pelo `<dialog>`. |
+| Tokens | Cores, bordas, raios e espaçamentos semânticos Pyra. |

@@ -1,5 +1,51 @@
 import { expect, test } from "@playwright/test";
 
+test("header opens and closes the FAQ dialog accessibly", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Dúvidas frequentes" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Dúvidas frequentes" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".faq-question")).toHaveCount(7);
+  const firstQuestion = dialog.locator(".faq-question").first();
+  const answer = dialog.locator(".faq-answer").first();
+  const transitionFinished = answer.evaluate(
+    (element) =>
+      new Promise<void>((resolve) =>
+        element.addEventListener("transitionend", () => resolve(), {
+          once: true,
+        }),
+      ),
+  );
+  await firstQuestion.click();
+  await expect(firstQuestion).toHaveAttribute("aria-expanded", "true");
+  await transitionFinished;
+  await expect(answer).toHaveCSS("opacity", "1");
+  const imageBounds = await dialog
+    .locator(".faq-dialog-illustration")
+    .boundingBox();
+  const panelBounds = await dialog.locator(".faq-dialog-panel").boundingBox();
+  expect(imageBounds!.x + imageBounds!.width).toBeLessThanOrEqual(
+    panelBounds!.x,
+  );
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const image = await dialog
+      .locator(".faq-dialog-illustration")
+      .boundingBox();
+    const panel = await dialog.locator(".faq-dialog-panel").boundingBox();
+    expect(image && panel).toBeTruthy();
+    if (width <= 767) {
+      expect(image!.y + image!.height).toBeLessThanOrEqual(panel!.y);
+    } else {
+      expect(image!.x + image!.width).toBeLessThanOrEqual(panel!.x);
+    }
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
 test("landing page opens the standalone roadmap", async ({ page }) => {
   await page.goto("/");
 

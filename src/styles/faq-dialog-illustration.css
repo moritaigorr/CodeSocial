@@ -1,0 +1,21 @@
+.faq-dialog-illustration {
+  width: 100%;
+  margin: 0;
+  animation: faq-float calc(var(--duration-normal) * 15) ease-in-out infinite;
+}
+
+.faq-dialog-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes faq-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-1 * var(--space-3)));
+  }
+}

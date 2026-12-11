@@ -16,12 +16,6 @@ test("course lesson teaches concepts, practice, and available progression", asyn
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pratique" })).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Trilha até o avançado" }),
-  ).toBeVisible();
-  await expect(page.locator(".roadmap-status")).toHaveCount(9);
-  await expect(page.getByText("Disponível", { exact: true })).toHaveCount(9);
-  await expect(page.getByText("Planejado", { exact: true })).toHaveCount(0);
-  await expect(
     page.getByRole("button", { name: "APIs e bancos de dados" }),
   ).toBeVisible();
   await expect(page.locator(".progress-section")).toContainText(
@@ -72,6 +66,7 @@ test("keyboard order starts with the visually first curriculum controls", async 
   page,
 }) => {
   await page.goto("/curso");
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
