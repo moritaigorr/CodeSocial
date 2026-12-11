@@ -1,0 +1,38 @@
+.roadmap-page .module-stop {
+  min-width: 0;
+}
+.roadmap-module-link {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: var(--space-6) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  color: inherit;
+}
+.roadmap-module-link:hover h4 {
+  text-decoration: underline;
+}
+.roadmap-module-content {
+  min-width: 0;
+}
+.roadmap-module-content h4 {
+  margin: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-label);
+  line-height: var(--line-height-body);
+}
+.roadmap-module-content > span {
+  display: block;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-body-small);
+}
+
+@media (max-width: 767px) {
+  .roadmap-page .module-stop {
+    padding-block: var(--space-2);
+  }
+  .roadmap-page .roadmap-group h3 {
+    margin-bottom: var(--space-2);
+  }
+}

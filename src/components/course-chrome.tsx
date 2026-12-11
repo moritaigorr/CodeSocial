@@ -1,7 +1,9 @@
 import { FaqDialog } from "./faq-dialog";
 
 export function CourseHeader({ isLanding = false }: { isLanding?: boolean }) {
-  const onRoadmap = window.location.pathname === "/trilha";
+  const onRoadmap =
+    window.location.pathname === "/trilha" ||
+    window.location.pathname.startsWith("/modulos/");
   return (
     <header className="topbar">
       <a className="brand" href="/" aria-label="Pyra, início">
@@ -32,7 +34,6 @@ export function CourseFooter() {
   return (
     <footer className="page-footer">
       <span>Aprender é construir, linha por linha.</span>
-      <span>PYTHON DO ZERO AO AVANÇADO</span>
     </footer>
   );
 }

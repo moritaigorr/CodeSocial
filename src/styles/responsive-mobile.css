@@ -60,10 +60,6 @@
     font-size: var(--text-body-small);
   }
 
-  .intro-aside {
-    display: none;
-  }
-
   .learning-grid {
     grid-template-columns: minmax(0, 1fr);
   }

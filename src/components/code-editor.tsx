@@ -31,7 +31,7 @@ export function CodeEditor({
     >
       <div className="editor-bar">
         <div className="file-label">
-          <span className="file-python">{isTerminal ? "$" : "Py"}</span>
+          {isTerminal && <span className="file-python">$</span>}
           <span>{isTerminal ? "terminal" : "exemplo.py"}</span>
           <span className="file-unsaved" />
         </div>

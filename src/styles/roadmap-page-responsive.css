@@ -40,10 +40,8 @@
 
   .roadmap-page .roadmap-group h3 {
     font-size: var(--text-section);
-  }
-
-  .roadmap-page .roadmap-group-heading {
     margin-bottom: var(--space-4);
+    text-align: left;
   }
 
   .roadmap-page .roadmap-group + .roadmap-group {

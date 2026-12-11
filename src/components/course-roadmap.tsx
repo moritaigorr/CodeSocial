@@ -12,7 +12,7 @@ export function CourseRoadmap() {
           <h2 id="roadmap-title">Trilha até o avançado</h2>
         </div>
         <p>
-          As nove etapas têm aulas disponíveis. Abra os módulos abaixo para
+          Os 13 módulos têm aulas disponíveis. Abra os módulos abaixo para
           escolher uma aula e seguir a trilha.
         </p>
       </header>

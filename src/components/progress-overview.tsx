@@ -1,4 +1,4 @@
-import { allLessons } from "../data/course";
+﻿import { allLessons } from "../data/course";
 
 export function ProgressOverview({
   completedCount,
@@ -11,7 +11,7 @@ export function ProgressOverview({
     <section className="progress-section" aria-label="Progresso do curso">
       <div className="progress-heading">
         <div>
-          <span>Progresso nesta sessão</span>
+          <span>Progresso no curso</span>
           <strong>
             {completedCount} <small>de {allLessons.length} aulas</small>
           </strong>

@@ -1,0 +1,81 @@
+.module-lessons {
+  padding-block: var(--space-5);
+}
+.module-lessons h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-h3);
+}
+.module-lessons ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.module-lessons li {
+  border-top: 1px solid var(--color-subtle);
+}
+.module-lessons li > a {
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: var(--space-6) minmax(0, 1fr) var(--space-5);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+.module-lessons li > a:hover .module-lesson-copy strong {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+.module-lesson-number {
+  width: var(--space-6);
+  height: var(--space-6);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-family-code);
+  font-size: var(--text-caption);
+}
+.module-lesson-copy {
+  display: grid;
+  gap: var(--space-1);
+}
+.module-lesson-copy > span {
+  color: var(--color-muted);
+}
+.module-lesson-arrow {
+  justify-self: end;
+  font-size: var(--text-h3);
+}
+.module-pagination {
+  justify-content: space-between;
+  min-height: var(--button-height);
+  border-top: 1px solid var(--color-subtle);
+}
+.module-empty {
+  display: grid;
+  min-height: 50vh;
+  place-content: center;
+  justify-items: start;
+  gap: var(--space-4);
+}
+.module-empty h1 {
+  margin: 0;
+  font-size: var(--text-h2);
+}
+
+@media (max-width: 767px) {
+  .module-lessons h2 {
+    font-size: var(--text-section);
+  }
+  .module-lessons li > a {
+    grid-template-columns: var(--space-6) minmax(0, 1fr) var(--space-4);
+    gap: var(--space-2);
+  }
+  .module-lesson-copy > span {
+    font-size: var(--text-body-small);
+  }
+  .module-pagination {
+    gap: var(--space-4);
+    font-size: var(--text-body-small);
+  }
+}

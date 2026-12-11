@@ -62,7 +62,7 @@ test("landing page opens the standalone roadmap", async ({ page }) => {
     "page",
   );
   await expect(
-    page.getByRole("heading", { level: 1, name: /Trilha do/ }),
+    page.getByRole("heading", { level: 1, name: "Conteúdo do curso" }),
   ).toBeVisible();
   await expect(page.locator(".roadmap-group")).toHaveCount(3);
   await expect(
@@ -74,13 +74,8 @@ test("landing page opens the standalone roadmap", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 3, name: "Avançado", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".module-stop")).toHaveCount(9);
+  await expect(page.locator(".module-stop")).toHaveCount(13);
   await expect(page.locator(".module-level")).toHaveCount(0);
-  await expect(page.locator(".roadmap-note")).toBeVisible();
-  const noticeSize = Number.parseFloat(
-    await page
-      .locator(".roadmap-note")
-      .evaluate((element) => getComputedStyle(element).fontSize),
-  );
-  expect(noticeSize).toBeGreaterThanOrEqual(14);
+  await expect(page.locator(".module-journey a")).toHaveCount(13);
+  await expect(page.locator(".roadmap-module-content > span")).toHaveCount(13);
 });

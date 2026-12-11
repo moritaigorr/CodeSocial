@@ -1,6 +1,8 @@
 ﻿import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { enableSmoothWheel } from "./smooth-wheel";
+import "lenis/dist/lenis.css";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/header.css";
@@ -32,7 +34,12 @@ import "./styles/responsive-mobile.css";
 import "./styles/responsive-compact.css";
 import "./styles/roadmap-page.css";
 import "./styles/roadmap-page-responsive.css";
-import "./styles/roadmap-artwork.css";
+import "./styles/roadmap-tablet.css";
+import "./styles/roadmap-links.css";
+import "./styles/module-page.css";
+import "./styles/module-lessons.css";
+
+enableSmoothWheel();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

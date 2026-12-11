@@ -30,7 +30,20 @@ os links Curso e Trilha; Trilha fica ativa em `/trilha`. O botão “Dúvidas fr
 
 ## LandingModules e LandingAbout
 
-Seções de página, sem props. `LandingModules` apresenta as nove etapas com títulos e resumos em `/trilha`, mantendo a página em uma tela no desktop e tablet; no mobile, preserva a leitura completa com rolagem vertical. A nota informa que as aulas disponíveis começam pelos fundamentos. Cada nível tem uma ilustração original monocromática no estilo Pyra, centralizada acima do título: iniciante (`public/trilha-iniciante-v2.png`), intermediário (`public/trilha-intermediario-v2.png`) e avançado (`public/trilha-avancado-v2.png`). `LandingAbout` explica as etapas de estudo e o projeto integrador planejado. Ambas usam tokens e breakpoints da página.
+Seções de página, sem props. `LandingModules` apresenta os 13 módulos reais em `/trilha`; cada título abre sua página em `/modulos/:slug`. Mantém a página em uma tela no desktop e tablet; no mobile, preserva a leitura completa com rolagem vertical. `LandingAbout` explica as etapas de estudo e o projeto integrador planejado. Ambas usam tokens e breakpoints da página.
+
+## ModulePage
+
+Página de detalhe compartilhada pelas rotas `/modulos/:slug`. Exibe um módulo real do curso, suas aulas e links de navegação entre módulos. Cada aula abre o curso com a aula correspondente selecionada.
+
+| Item           | Contrato                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| API            | Sem props; resolve o slug atual com os dados de `src/data/course.ts`.                                                              |
+| Ações          | Breadcrumb retorna para `/trilha`; aula abre `/curso` na aula selecionada; links anterior/próximo percorrem os módulos existentes. |
+| Estados        | Página de módulo existente e estado de módulo não encontrado com retorno para a trilha.                                            |
+| Responsivo     | Leitura centralizada, lista vertical e espaçamento ajustado para mobile.                                                           |
+| Acessibilidade | Breadcrumb e navegação nomeados, um H1, lista ordenada de aulas, links com foco visível.                                           |
+| Tokens         | Tipografia, espaçamento, cores e bordas semânticas Pyra.                                                                           |
 
 ## CourseRoadmap
 
@@ -72,13 +85,12 @@ acessível. O FAQ inclui a pose de pergunta em
 `public/pyra-learning-faq.png`, também decorativa. Ambas são imagens
 transparentes derivadas visualmente da prancha do sistema, sem props ou estados.
 `CourseHeader` exibe o wordmark de `public/pyra-logo.png`, incluindo a mesma
-marca na landing e no curso. `LandingModules` agrupa as nove etapas do roteiro
-em três seções ordenadas por nível. A tela usa H1 para o título; cada grupo tem
-um título H3 e uma lista
-ordenada com títulos H4, resumos curtos e numeração contínua de 01 a 09. O aviso
-de disponibilidade fica junto ao título da trilha. Usa divisórias sem cartões;
-uma coluna no mobile, duas em tablet e três no desktop. A ordem DOM acompanha a
-sequência de estudo. Não há interação ou teclado especial nos grupos.
+marca na landing e no curso. `LandingModules` agrupa os 13 módulos em três
+seções ordenadas por nível. A tela usa H1 para o título; cada grupo tem um
+título H3 e uma lista ordenada de links numerados. As páginas de módulo exibem
+as aulas e os respectivos resumos, com acesso ao conteúdo do curso. A trilha usa
+divisórias sem cartões; uma coluna no mobile, duas em tablet e três no desktop.
+A ordem DOM acompanha a sequência de estudo e os links recebem foco visível.
 
 ## FaqDialog
 

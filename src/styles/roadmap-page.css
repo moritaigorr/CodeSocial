@@ -1,9 +1,9 @@
 .roadmap-page {
   display: flex;
-  height: 100vh;
-  height: 100svh;
+  min-height: 100vh;
+  min-height: 100svh;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .roadmap-page > .topbar {
@@ -11,16 +11,12 @@
 }
 
 .roadmap-page > .page {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
+  display: block;
   padding-block: var(--space-3);
 }
 
 .roadmap-page .landing-screen-section {
-  min-height: 0;
-  flex: 1;
+  min-height: auto;
   gap: var(--space-5);
   padding-block: 0;
 }
@@ -34,8 +30,8 @@
 }
 
 .roadmap-page .roadmap-groups {
-  min-height: 0;
-  flex: 1;
+  min-height: auto;
+  flex: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
 }
@@ -45,7 +41,7 @@
 .roadmap-page .roadmap-group:last-child {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-3);
   padding: var(--space-4);
 }
@@ -65,6 +61,7 @@
 
 .roadmap-page .roadmap-group h3 {
   margin: 0;
+  text-align: center;
 }
 
 .roadmap-summary {
@@ -74,6 +71,5 @@
 }
 
 .roadmap-page .page-footer {
-  flex: none;
   padding-block: var(--space-2);
 }

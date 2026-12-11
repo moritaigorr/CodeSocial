@@ -9,8 +9,7 @@ export function LandingPage() {
       <main className="page">
         <section className="landing-hero">
           <div className="hero-copy">
-            <span className="hero-kicker">PYTHON · DO ZERO AO AVANÇADO</span>
-            <h1>Aprenda Python do iniciante ao avançado</h1>
+            <h1>Aprenda Python</h1>
             <p>
               Curso gratuito com aulas práticas, trilhas guiadas e projetos
               reais.
@@ -24,8 +23,7 @@ export function LandingPage() {
               </a>
             </div>
             <p className="hero-proof">
-              100% gratuito <span>·</span> Do básico ao avançado <span>·</span>{" "}
-              Projetos práticos
+              100% gratuito <span>·</span> Projetos práticos
             </p>
           </div>
           <LearningIllustration />
