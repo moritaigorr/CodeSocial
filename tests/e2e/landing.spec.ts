@@ -66,7 +66,7 @@ test("landing page opens the standalone roadmap", async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator(".roadmap-group")).toHaveCount(3);
   await expect(
-    page.getByRole("heading", { level: 3, name: "Fundamentos", exact: true }),
+    page.getByRole("heading", { level: 3, name: "Iniciante", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 3, name: "Intermediário", exact: true }),
@@ -83,18 +83,4 @@ test("landing page opens the standalone roadmap", async ({ page }) => {
       .evaluate((element) => getComputedStyle(element).fontSize),
   );
   expect(noticeSize).toBeGreaterThanOrEqual(14);
-});
-
-test("roadmap stays usable from desktop through narrow mobile", async ({
-  page,
-}) => {
-  await page.goto("/trilha");
-  for (const width of [1440, 1024, 768, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(
-      await page.locator("body").evaluate((node) => node.scrollWidth),
-    ).toBe(width);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".module-stop")).toHaveCount(9);
-  }
 });

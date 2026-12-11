@@ -30,15 +30,7 @@ os links Curso e Trilha; Trilha fica ativa em `/trilha`. O botão “Dúvidas fr
 
 ## LandingModules e LandingAbout
 
-Seções de página, sem props. `LandingModules` apresenta o roteiro planejado de
-nove etapas de `src/data/course-roadmap.ts` na tela separada `RoadmapPage` em
-`/trilha`; não representa aulas publicadas nem
-exibe contagens futuras. Uma nota informa que as aulas disponíveis começam pelos
-fundamentos. A landing page não repete a lista. `LandingAbout` explica as etapas de estudo e o projeto integrador
-planejado, e mantém as etapas de estudo e o projeto planejado. Ambas usam tokens e
-breakpoints da página. A tela `/trilha` concentra a lista: três colunas no desktop,
-duas em tablet e uma em mobile. A lista pode continuar abaixo da dobra conforme
-a altura do viewport.
+Seções de página, sem props. `LandingModules` apresenta as nove etapas com títulos e resumos em `/trilha`, mantendo a página em uma tela no desktop e tablet; no mobile, preserva a leitura completa com rolagem vertical. A nota informa que as aulas disponíveis começam pelos fundamentos. Cada nível tem uma ilustração original monocromática no estilo Pyra, centralizada acima do título: iniciante (`public/trilha-iniciante-v2.png`), intermediário (`public/trilha-intermediario-v2.png`) e avançado (`public/trilha-avancado-v2.png`). `LandingAbout` explica as etapas de estudo e o projeto integrador planejado. Ambas usam tokens e breakpoints da página.
 
 ## CourseRoadmap
 
@@ -87,17 +79,18 @@ ordenada com títulos H4, resumos curtos e numeração contínua de 01 a 09. O a
 de disponibilidade fica junto ao título da trilha. Usa divisórias sem cartões;
 uma coluna no mobile, duas em tablet e três no desktop. A ordem DOM acompanha a
 sequência de estudo. Não há interação ou teclado especial nos grupos.
+
 ## FaqDialog
 
 Composição de FAQ acionada pelo botão “Dúvidas frequentes” no `CourseHeader`.
 Usa `<dialog>` nativo e botões de acordeão com `aria-expanded` e `aria-controls`.
 Em telas largas, reutiliza a ilustração de FAQ à esquerda do painel branco; em telas estreitas, a imagem fica acima. A ilustração flutua verticalmente e respeita movimento reduzido. O botão X tem 44 px e nome acessível “Fechar”; perguntas abrem respostas com transição de altura e opacidade.
 
-| Item | Contrato |
-| --- | --- |
-| API | Sem props; perguntas e respostas são exibidas por `src/components/faq-accordion.tsx`. |
-| Ações | Abrir pelo header, fechar pelo botão, Escape ou mecanismo nativo do diálogo. |
-| Estados | Diálogo fechado/aberto; acordeões expandidos/recolhidos com transição suave. |
-| Responsivo | Largura limitada e conteúdo com rolagem interna em telas baixas. |
-| Acessibilidade | Botão nativo, nome acessível do diálogo, foco contido e devolvido pelo `<dialog>`. |
-| Tokens | Cores, bordas, raios e espaçamentos semânticos Pyra. |
+| Item           | Contrato                                                                              |
+| -------------- | ------------------------------------------------------------------------------------- |
+| API            | Sem props; perguntas e respostas são exibidas por `src/components/faq-accordion.tsx`. |
+| Ações          | Abrir pelo header, fechar pelo botão, Escape ou mecanismo nativo do diálogo.          |
+| Estados        | Diálogo fechado/aberto; acordeões expandidos/recolhidos com transição suave.          |
+| Responsivo     | Largura limitada e conteúdo com rolagem interna em telas baixas.                      |
+| Acessibilidade | Botão nativo, nome acessível do diálogo, foco contido e devolvido pelo `<dialog>`.    |
+| Tokens         | Cores, bordas, raios e espaçamentos semânticos Pyra.                                  |

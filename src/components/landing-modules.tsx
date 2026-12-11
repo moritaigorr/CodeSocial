@@ -1,12 +1,25 @@
 import { courseRoadmap } from "../data/course-roadmap";
 
-const roadmapGroups = ["Fundamentos", "Intermediário", "Avançado"].map(
-  (level) => ({
-    level,
-    start: courseRoadmap.findIndex((stage) => stage.level === level) + 1,
-    modules: courseRoadmap.filter((stage) => stage.level === level),
-  }),
-);
+const roadmapGroups = [
+  {
+    level: "Fundamentos",
+    title: "Iniciante",
+    image: "/trilha-iniciante-v2.png",
+  },
+  {
+    level: "Intermediário",
+    title: "Intermediário",
+    image: "/trilha-intermediario-v2.png",
+  },
+  {
+    level: "Avançado",
+    title: "Avançado",
+    image: "/trilha-avancado-v2.png",
+  },
+].map((group) => ({
+  ...group,
+  modules: courseRoadmap.filter((stage) => stage.level === group.level),
+}));
 
 export function LandingModules() {
   return (
@@ -23,22 +36,27 @@ export function LandingModules() {
         </p>
       </header>
       <div className="roadmap-groups">
-        {roadmapGroups.map((group) => (
+        {roadmapGroups.map((group, index) => (
           <section
             className="roadmap-group"
-            aria-labelledby={`roadmap-level-${group.start}`}
+            aria-labelledby={`roadmap-level-${index + 1}`}
             key={group.level}
           >
-            <h3 id={`roadmap-level-${group.start}`}>{group.level}</h3>
-            <ol className="module-journey" start={group.start}>
-              {group.modules.map((stage, index) => (
+            <div className="roadmap-group-heading">
+              <h3 id={`roadmap-level-${index + 1}`}>{group.title}</h3>
+              <figure className="roadmap-group-artwork" aria-hidden="true">
+                <img src={group.image} alt="" />
+              </figure>
+            </div>
+            <ol className="module-journey" start={index * 3 + 1}>
+              {group.modules.map((stage, moduleIndex) => (
                 <li
                   className="module-stop"
                   key={stage.title}
-                  value={group.start + index}
+                  value={index * 3 + moduleIndex + 1}
                 >
                   <span className="module-index" aria-hidden="true">
-                    {String(group.start + index).padStart(2, "0")}
+                    {String(index * 3 + moduleIndex + 1).padStart(2, "0")}
                   </span>
                   <div className="module-detail">
                     <h4>{stage.title}</h4>

@@ -30,6 +30,9 @@ import "./styles/curriculum-footer.css";
 import "./styles/responsive-tablet.css";
 import "./styles/responsive-mobile.css";
 import "./styles/responsive-compact.css";
+import "./styles/roadmap-page.css";
+import "./styles/roadmap-page-responsive.css";
+import "./styles/roadmap-artwork.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
