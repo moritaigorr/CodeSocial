@@ -14,7 +14,7 @@ export const flowAndStructures: Module[] = [
         title: "Repetições com for e while",
         summary:
           "Repita instruções com controle e percorra sequências de dados.",
-        code: 'for numero in range(1, 4):\n    print(f"Etapa {numero}")',
+        code: 'for numero in range(1, 4):\n    print(f"Etapa {numero}")\n\ntentativas = 0\nwhile tentativas < 3:\n    print(f"Tentativa {tentativas + 1}")\n    tentativas += 1',
       },
     ],
   },
@@ -25,12 +25,12 @@ export const flowAndStructures: Module[] = [
         title: "Listas e tuplas",
         summary:
           "Agrupe valores e escolha a estrutura certa para cada coleção.",
-        code: 'tarefas = ["estudar", "praticar", "revisar"]\nfor tarefa in tarefas:\n    print(tarefa)',
+        code: 'tarefas = ["estudar", "praticar", "revisar"]\nfor tarefa in tarefas:\n    print(tarefa)\n\ncoordenadas = (10, 20)\nprint(coordenadas[0])',
       },
       {
         title: "Dicionários e conjuntos",
         summary: "Organize informações relacionadas com chaves e valores.",
-        code: 'pessoa = {"nome": "Ana", "cidade": "Recife"}\nprint(pessoa["nome"])',
+        code: 'pessoa = {"nome": "Ana", "cidade": "Recife"}\nprint(pessoa["nome"])\n\nlinguagens = {"Python", "Python", "SQL"}\nprint(len(linguagens))',
       },
     ],
   },

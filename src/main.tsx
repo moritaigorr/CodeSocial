@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles/tokens.css";
@@ -14,6 +14,8 @@ import "./styles/landing-journey-responsive.css";
 import "./styles/course-intro.css";
 import "./styles/progress.css";
 import "./styles/learning-layout.css";
+import "./styles/course-learning.css";
+import "./styles/lesson-learning.css";
 import "./styles/code-editor-frame.css";
 import "./styles/code-editor-controls.css";
 import "./styles/code-editor-output.css";

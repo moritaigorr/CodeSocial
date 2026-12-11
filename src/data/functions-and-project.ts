@@ -14,7 +14,7 @@ export const functionsAndProject: Module[] = [
         title: "Parâmetros e retornos",
         summary:
           "Envie dados para funções e devolva resultados para o programa.",
-        code: "def calcular_total(preco, quantidade):\n    return preco * quantidade",
+        code: "def calcular_total(preco, quantidade):\n    return preco * quantidade\n\ntotal = calcular_total(45.90, 2)\nprint(total)",
       },
     ],
   },

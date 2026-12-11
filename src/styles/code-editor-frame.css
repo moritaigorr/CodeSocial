@@ -1,6 +1,9 @@
 .editor {
   position: relative;
+  min-inline-size: 0;
   overflow: hidden;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--color-text);
   border-radius: var(--radius-lg);
   background: var(--code-bg);

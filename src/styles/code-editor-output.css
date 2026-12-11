@@ -18,6 +18,13 @@
   line-height: var(--line-height-reading);
 }
 
+.console-message {
+  display: block;
+  max-width: 70ch;
+  font-family: var(--font-family-ui);
+  white-space: normal;
+}
+
 .copy-feedback {
   position: absolute;
   right: var(--space-3);

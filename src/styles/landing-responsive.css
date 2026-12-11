@@ -62,6 +62,10 @@
     padding: var(--space-4);
   }
 
+  .learning-steps + .project-feature {
+    margin-top: var(--space-5);
+  }
+
   .landing-screen-section {
     gap: var(--space-3);
     padding-block: var(--space-6);

@@ -2,6 +2,7 @@ import type { Lesson } from "../data/types";
 import { allLessons, modules } from "../data/course";
 import { Icon } from "./icons";
 import { CodeEditor } from "./code-editor";
+import { LessonConcept, LessonPractice } from "./lesson-learning-guide";
 
 type LessonPanelProps = {
   activeLesson: number;
@@ -11,8 +12,8 @@ type LessonPanelProps = {
   currentModule: number;
   onCopyCode: () => void;
   onFinishLesson: () => void;
-  onToggleRun: () => void;
-  ranCode: boolean;
+  onShowExecutionHelp: () => void;
+  showExecutionHelp: boolean;
 };
 
 export function LessonPanel({
@@ -23,8 +24,8 @@ export function LessonPanel({
   currentModule,
   onCopyCode,
   onFinishLesson,
-  onToggleRun,
-  ranCode,
+  onShowExecutionHelp,
+  showExecutionHelp,
 }: LessonPanelProps) {
   const isCompleted = completed.includes(activeLesson);
 
@@ -39,21 +40,23 @@ export function LessonPanel({
       </div>
       <h2 id="lesson-title">{current.title}</h2>
       <p className="lesson-summary">{current.summary}</p>
+      {current.learning && <LessonConcept content={current.learning} />}
       <CodeEditor
-        activeLesson={activeLesson}
         code={current.code}
+        codeKind={current.codeKind}
         copied={copied}
         onCopyCode={onCopyCode}
-        onToggleRun={onToggleRun}
-        ranCode={ranCode}
+        onShowExecutionHelp={onShowExecutionHelp}
+        showExecutionHelp={showExecutionHelp}
       />
       <div className="lesson-note">
         <span className="note-icon">i</span>
         <p>
-          <strong>Experimente:</strong> altere os valores e execute o código
-          para ver o que muda.
+          <strong>Experimente:</strong> copie o exemplo, altere os valores e
+          execute-o no seu ambiente para observar o que muda.
         </p>
       </div>
+      {current.learning && <LessonPractice content={current.learning} />}
       <div className="lesson-bottom">
         <span>Quando estiver pronto, avance para a próxima aula.</span>
         <button className="complete-button" onClick={onFinishLesson}>

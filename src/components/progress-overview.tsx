@@ -11,7 +11,7 @@ export function ProgressOverview({
     <section className="progress-section" aria-label="Progresso do curso">
       <div className="progress-heading">
         <div>
-          <span>Seu progresso</span>
+          <span>Progresso nesta sessão</span>
           <strong>
             {completedCount} <small>de {allLessons.length} aulas</small>
           </strong>

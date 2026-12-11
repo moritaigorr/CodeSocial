@@ -5,12 +5,13 @@ import { CourseIntro } from "./components/course-intro";
 import { Curriculum } from "./components/curriculum";
 import { LessonPanel } from "./components/lesson-panel";
 import { ProgressOverview } from "./components/progress-overview";
+import { CourseRoadmap } from "./components/course-roadmap";
 
 export default function CoursePage() {
-  const [activeLesson, setActiveLesson] = useState(2);
+  const [activeLesson, setActiveLesson] = useState(0);
   const [expandedModule, setExpandedModule] = useState(0);
-  const [completed, setCompleted] = useState<number[]>([0, 1]);
-  const [ranCode, setRanCode] = useState(false);
+  const [completed, setCompleted] = useState<number[]>([]);
+  const [showExecutionHelp, setShowExecutionHelp] = useState(false);
   const [copied, setCopied] = useState(false);
   const current = allLessons[activeLesson];
   const currentModule = useMemo(
@@ -24,7 +25,7 @@ export default function CoursePage() {
       .reduce((sum, module) => sum + module.lessons.length, 0);
     setActiveLesson(previousLessons + lessonIndex);
     setExpandedModule(moduleIndex);
-    setRanCode(false);
+    setShowExecutionHelp(false);
   }
 
   function finishLesson() {
@@ -40,7 +41,7 @@ export default function CoursePage() {
         ),
       );
     }
-    setRanCode(false);
+    setShowExecutionHelp(false);
   }
 
   async function copyCode() {
@@ -59,18 +60,8 @@ export default function CoursePage() {
       <main className="page" id="curso">
         <CourseIntro />
         <ProgressOverview completedCount={completed.length} />
+        <CourseRoadmap />
         <div className="learning-grid">
-          <LessonPanel
-            activeLesson={activeLesson}
-            completed={completed}
-            copied={copied}
-            current={current}
-            currentModule={currentModule}
-            onCopyCode={copyCode}
-            onFinishLesson={finishLesson}
-            onToggleRun={() => setRanCode((value) => !value)}
-            ranCode={ranCode}
-          />
           <Curriculum
             activeLesson={activeLesson}
             completed={completed}
@@ -79,6 +70,17 @@ export default function CoursePage() {
             onToggleModule={(index) =>
               setExpandedModule(expandedModule === index ? -1 : index)
             }
+          />
+          <LessonPanel
+            activeLesson={activeLesson}
+            completed={completed}
+            copied={copied}
+            current={current}
+            currentModule={currentModule}
+            onCopyCode={copyCode}
+            onFinishLesson={finishLesson}
+            onShowExecutionHelp={() => setShowExecutionHelp((value) => !value)}
+            showExecutionHelp={showExecutionHelp}
           />
         </div>
         <CourseFooter />

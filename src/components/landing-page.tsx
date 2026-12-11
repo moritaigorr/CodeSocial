@@ -1,7 +1,6 @@
 import { CourseFooter, CourseHeader } from "./course-chrome";
 import { LandingAbout } from "./landing-about";
 import { LearningIllustration } from "./learning-illustration";
-import { LandingModules } from "./landing-modules";
 
 export function LandingPage() {
   return (
@@ -20,8 +19,8 @@ export function LandingPage() {
               <a className="button-primary" href="/#curso">
                 Começar agora
               </a>
-              <a className="button-secondary" href="#modulos">
-                Ver módulos
+              <a className="button-secondary" href="/trilha">
+                Ver trilha completa
               </a>
             </div>
             <p className="hero-proof">
@@ -31,7 +30,6 @@ export function LandingPage() {
           </div>
           <LearningIllustration />
         </section>
-        <LandingModules />
         <LandingAbout />
         <CourseFooter />
       </main>

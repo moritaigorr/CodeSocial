@@ -1,4 +1,5 @@
 export function CourseHeader({ isLanding = false }: { isLanding?: boolean }) {
+  const onRoadmap = window.location.pathname === "/trilha";
   return (
     <header className="topbar">
       <a className="brand" href="/" aria-label="Pyra, início">
@@ -6,11 +7,18 @@ export function CourseHeader({ isLanding = false }: { isLanding?: boolean }) {
       </a>
       <nav className="primary-nav" aria-label="Navegação principal">
         <a
-          className={isLanding ? undefined : "nav-active"}
+          className={!isLanding && !onRoadmap ? "nav-active" : undefined}
           href="/#curso"
-          aria-current={isLanding ? undefined : "page"}
+          aria-current={!isLanding && !onRoadmap ? "page" : undefined}
         >
           Curso
+        </a>
+        <a
+          className={onRoadmap ? "nav-active" : undefined}
+          href="/trilha"
+          aria-current={onRoadmap ? "page" : undefined}
+        >
+          Trilha
         </a>
       </nav>
     </header>

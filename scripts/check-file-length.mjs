@@ -13,12 +13,13 @@ const extensions = new Set([
   ".ts",
   ".tsx",
 ]);
-const roots = ["src", "public", "scripts"];
+const roots = ["src", "public", "scripts", "tests"];
 const rootFiles = [
   "index.html",
   "package.json",
   "tsconfig.json",
   "tsconfig.app.json",
+  "playwright.config.ts",
 ];
 const files = [...rootFiles];
 

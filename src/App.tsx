@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 import CoursePage from "./CoursePage";
 import { LandingPage } from "./components/landing-page";
+import { RoadmapPage } from "./components/roadmap-page";
 
-const getCourseRoute = () =>
-  window.location.pathname === "/curso" || window.location.hash === "#curso";
+const getRoute = () => `${window.location.pathname}${window.location.hash}`;
 
 function subscribeToRoute(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -15,6 +15,8 @@ function subscribeToRoute(onChange: () => void) {
 }
 
 export default function App() {
-  const showCourse = useSyncExternalStore(subscribeToRoute, getCourseRoute);
-  return showCourse ? <CoursePage /> : <LandingPage />;
+  const route = useSyncExternalStore(subscribeToRoute, getRoute);
+  if (route === "/trilha") return <RoadmapPage />;
+  if (route === "/curso" || route === "/#curso") return <CoursePage />;
+  return <LandingPage />;
 }

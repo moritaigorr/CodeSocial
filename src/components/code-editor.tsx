@@ -1,34 +1,38 @@
 import { Icon } from "./icons";
+import type { Lesson } from "../data/types";
 
 type CodeEditorProps = {
-  activeLesson: number;
   code: string;
+  codeKind?: Lesson["codeKind"];
   copied: boolean;
   onCopyCode: () => void;
-  onToggleRun: () => void;
-  ranCode: boolean;
+  onShowExecutionHelp: () => void;
+  showExecutionHelp: boolean;
 };
 
-const lessonOutputs = [
-  "Olá, Ana!",
-  "Olá, mundo!\nMeu primeiro programa",
-  "Nome: Ana\nIdade: 25\nAltura: 1.68\nEstudando Python: True",
-];
-
 export function CodeEditor({
-  activeLesson,
   code,
+  codeKind = "python",
   copied,
   onCopyCode,
-  onToggleRun,
-  ranCode,
+  onShowExecutionHelp,
+  showExecutionHelp,
 }: CodeEditorProps) {
+  const isTerminal = codeKind === "terminal";
+
   return (
-    <div className="editor" aria-label="Exemplo de código Python">
+    <fieldset
+      className="editor"
+      aria-label={
+        isTerminal
+          ? "Exemplo de comandos do terminal"
+          : "Exemplo de código Python"
+      }
+    >
       <div className="editor-bar">
         <div className="file-label">
-          <span className="file-python">Py</span>
-          <span>exemplo.py</span>
+          <span className="file-python">{isTerminal ? "$" : "Py"}</span>
+          <span>{isTerminal ? "terminal" : "exemplo.py"}</span>
           <span className="file-unsaved" />
         </div>
         <div className="editor-actions">
@@ -39,8 +43,8 @@ export function CodeEditor({
           >
             <Icon name="copy" />
           </button>
-          <button className="run-button" onClick={onToggleRun}>
-            <Icon name="play" /> <span>Executar</span>
+          <button className="run-button" onClick={onShowExecutionHelp}>
+            <Icon name="play" /> <span>Como executar</span>
           </button>
         </div>
       </div>
@@ -54,13 +58,16 @@ export function CodeEditor({
           ))}
         </code>
       </pre>
-      {ranCode && (
-        <div className="console-output">
-          <span>SAÍDA</span>
-          <code>{lessonOutputs[activeLesson] ?? "Olá, Ana!"}</code>
-        </div>
+      {showExecutionHelp && (
+        <output className="console-output">
+          <span>EXECUÇÃO</span>
+          <span className="console-message">
+            Esta página ainda não executa Python. Copie o código para testá-lo
+            no seu ambiente.
+          </span>
+        </output>
       )}
       {copied && <output className="copy-feedback">Código copiado</output>}
-    </div>
+    </fieldset>
   );
 }

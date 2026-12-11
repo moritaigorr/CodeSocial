@@ -3,19 +3,19 @@
 ## LandingPage
 
 Página pública de entrada. Composição: Header com wordmark Pyra, hero com a
-ilustração da estudante e serpente, CTA primário e secundário, módulos reais,
+ilustração da estudante e serpente, CTA primário e acesso à trilha,
 etapas de aprendizagem, projeto do curso, FAQ nativo com a pose de dúvida e
 Footer. A implementação fica em
 `src/components/landing-page.tsx`.
 
-| Item           | Contrato                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| API            | Sem props. Dados de módulos e aulas vêm de `src/data/course.ts`.                                                 |
-| Ações          | “Começar agora” abre `/#curso`; “Ver módulos” navega para `#modulos`.                                            |
-| Estados        | FAQ fechado/aberto via `details`; entrada sutil do hero e feedback de hover/active nos botões, com foco visível. |
-| Responsivo     | Hero em duas colunas no desktop e empilhado no mobile; módulos em três, duas e uma coluna.                       |
-| Acessibilidade | Um H1, landmarks semânticos, `summary` nativo e foco visível.                                                    |
-| Tokens         | Tipografia, superfícies, bordas, botões, raios, espaçamentos e duração de movimento Pyra.                        |
+| Item           | Contrato                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| API            | Sem props. Dados de módulos e aulas vêm de `src/data/course.ts`.                                                  |
+| Ações          | “Começar agora” abre `/#curso`; “Ver trilha completa” abre `/trilha`.                                             |
+| Estados        | FAQ fechado/aberto via `details`; entrada sutil do hero e feedback de hover/active nos botões, com foco visível.  |
+| Responsivo     | Hero em duas colunas no desktop e empilhado no mobile; navegação mantém seus links acessíveis em telas estreitas. |
+| Acessibilidade | Um H1, landmarks semânticos, `summary` nativo e foco visível.                                                     |
+| Tokens         | Tipografia, superfícies, bordas, botões, raios, espaçamentos e duração de movimento Pyra.                         |
 
 O hero entra uma vez com opacidade e deslocamento vertical breve. Botões elevam
 levemente no hover e retornam ao pressionar; navegação e perguntas do FAQ
@@ -24,21 +24,54 @@ transições, sem esconder conteúdo.
 
 ## CourseHeader
 
-`isLanding?: boolean` alterna o cabeçalho público. O wordmark de Pyra vem de
+`isLanding?: boolean` alterna o estado do cabeçalho público. O wordmark de Pyra vem de
 `public/pyra-logo.png`. Na landing, remove o item
 ativo; na rota `/#curso`, destaca o link Curso. A navegação compartilhada mantém
-apenas o link Curso ao lado da marca.
+os links Curso e Trilha; Trilha fica ativa em `/trilha`.
 
 ## LandingModules e LandingAbout
 
 Seções de página, sem props. `LandingModules` apresenta o roteiro planejado de
-nove etapas de `src/data/course-roadmap.ts`; não representa aulas publicadas nem
+nove etapas de `src/data/course-roadmap.ts` na tela separada `RoadmapPage` em
+`/trilha`; não representa aulas publicadas nem
 exibe contagens futuras. Uma nota informa que as aulas disponíveis começam pelos
-fundamentos. `LandingAbout` explica as etapas de estudo e o projeto integrador
+fundamentos. A landing page não repete a lista. `LandingAbout` explica as etapas de estudo e o projeto integrador
 planejado, e mantém perguntas nativas expansíveis. Ambas usam tokens e
-breakpoints da página. A lista ocupa uma viewport: três colunas no desktop, duas
-em tablet e uma em mobile. A segunda viewport reúne etapas e projeto; em mobile,
-o conteúdo pode continuar abaixo da dobra conforme a altura.
+breakpoints da página. A tela `/trilha` concentra a lista: três colunas no desktop,
+duas em tablet e uma em mobile. A lista pode continuar abaixo da dobra conforme
+a altura do viewport.
+
+## CourseRoadmap
+
+Composição da trilha publicada e planejada dentro da página `/curso`. Agrupa
+`courseRoadmap` por nível e cruza títulos com `roadmapStatus`; etapas planejadas
+não oferecem navegação para aulas inexistentes.
+
+| Item           | Contrato                                                                 |
+| -------------- | ------------------------------------------------------------------------ |
+| API            | Sem props; lê `courseRoadmap` e `roadmapStatus` locais.                  |
+| Estados        | Status textual: disponível, parcialmente disponível ou planejado.        |
+| Responsivo     | Três colunas no desktop, duas em tablet, uma no mobile.                  |
+| Acessibilidade | Seção com heading e listas ordenadas por nível, sem controles fictícios. |
+
+## LessonConcept e LessonPractice
+
+Composições usadas por `LessonPanel` quando a aula tem `Lesson.learning`.
+O contrato contém objetivo, explicação, passos comentados, prática, abordagem
+sugerida, pergunta de retomada e orientação de depuração.
+
+| Item           | Contrato                                                                       |
+| -------------- | ------------------------------------------------------------------------------ |
+| API            | `content: LearningContent`; conteúdo em `src/data/lesson-content/`.            |
+| Estados        | Abordagem e depuração começam fechadas em `details`, expansíveis pelo teclado. |
+| Responsivo     | Texto limitado a 70ch; sequência vertical em qualquer viewport.                |
+| Acessibilidade | Headings h3, lista ordenada e `summary` nativo.                                |
+
+A abordagem é orientação estática, não avaliação automática. O editor comunica
+que a execução real de Python ainda não existe nesta página. `CodeEditor` aceita
+`codeKind?: "python" | "terminal"` e identifica o grupo acessivelmente como
+código Python ou comandos do terminal. A ação “Como executar” abre a orientação
+de execução externa; ela não simula uma execução.
 
 ## LearningIllustration e ModuleJourney
 
@@ -48,8 +81,10 @@ acessível. O FAQ inclui a pose de pergunta em
 `public/pyra-learning-faq.png`, também decorativa. Ambas são imagens
 transparentes derivadas visualmente da prancha do sistema, sem props ou estados.
 `CourseHeader` exibe o wordmark de `public/pyra-logo.png`, incluindo a mesma
-marca na landing e no curso. `ModuleJourney` é uma lista ordenada de etapas do
-roteiro, gerada por `LandingModules`: índice visual, nível, título e resumo.
-Usa divisórias sem superfície de cartão; uma coluna no mobile, duas em tablet e
-três no desktop. A ordem DOM preserva a sequência de leitura. Nenhum teclado
-especial é necessário.
+marca na landing e no curso. `LandingModules` agrupa as nove etapas do roteiro
+em três seções ordenadas por nível. A tela usa H1 para o título; cada grupo tem
+um título H3 e uma lista
+ordenada com títulos H4, resumos curtos e numeração contínua de 01 a 09. O aviso
+de disponibilidade fica junto ao título da trilha. Usa divisórias sem cartões;
+uma coluna no mobile, duas em tablet e três no desktop. A ordem DOM acompanha a
+sequência de estudo. Não há interação ou teclado especial nos grupos.

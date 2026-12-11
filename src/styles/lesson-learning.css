@@ -1,0 +1,42 @@
+﻿.lesson-learning {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
+.lesson-learning ol {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 70ch;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  color: var(--color-muted);
+}
+.lesson-practice {
+  margin-block: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.lesson-practice summary {
+  width: fit-content;
+  margin-top: var(--space-3);
+  font-weight: 700;
+  cursor: pointer;
+}
+.lesson-review {
+  margin-top: var(--space-4) !important;
+}
+@media (max-width: 1023px) {
+  .roadmap-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .roadmap-intro h2 {
+    font-size: var(--text-h2-mobile);
+  }
+  .roadmap-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

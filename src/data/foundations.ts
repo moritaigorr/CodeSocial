@@ -5,6 +5,7 @@ export const foundations: Module = {
   lessons: [
     {
       title: "O que é Python e como instalar",
+      codeKind: "terminal",
       summary:
         "Conheça a linguagem, prepare seu ambiente e entenda como executar um arquivo Python.",
       code: "python --version\npython primeiro_programa.py",
@@ -25,7 +26,7 @@ export const foundations: Module = {
       title: "Operadores em Python",
       summary:
         "Faça cálculos e compare valores usando operadores aritméticos e de comparação.",
-      code: 'preco = 45.90\nquantidade = 2\ntotal = preco * quantidade\n\nprint(f"Total: R$ {total:.2f}")',
+      code: 'preco = 45.90\nquantidade = 2\ntotal = preco * quantidade\n\nprint(f"Total: R$ {total:.2f}")\nprint(preco > 40)',
     },
     {
       title: "Entrada e saída de dados",

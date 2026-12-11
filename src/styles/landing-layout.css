@@ -89,6 +89,10 @@
   scroll-margin-top: var(--space-6);
 }
 
+.learning-steps + .project-feature {
+  margin-top: var(--space-6);
+}
+
 .project-feature p {
   max-width: 65ch;
   color: var(--color-code-muted);
